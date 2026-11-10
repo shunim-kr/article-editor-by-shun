@@ -361,7 +361,7 @@ body.col-resizing .bd{pointer-events:none}
 <body>
 <div id="app">
   <div id="topbar">
-    <div class="brand">아티클 편집기<em>아임웹 붙여넣기용</em></div>
+    <div class="brand">아티클 편집기<em>아임웹·네이버 붙여넣기용</em></div>
     <div class="sp"></div>
     <span id="selnote"></span>
     <span id="savenote"></span>
@@ -372,6 +372,7 @@ body.col-resizing .bd{pointer-events:none}
     <button class="btn" id="bNew">새로 쓰기</button>
     <button class="btn" id="bImport">불러오기</button>
     <button class="btn" id="bExportJson">저장</button>
+    <button class="btn" id="bNaver" title="네이버 블로그 글쓰기에 ⌘V 로 붙여넣을 수 있게 서식째 복사합니다">네이버 복사</button>
     <button class="btn pri" id="bHtml">HTML 복사</button>
   </div>
 
@@ -5068,6 +5069,241 @@ $('#bHtml').addEventListener('click', function(){
       return false;
     }}],
     onOpen:function(m){ $('#outHtml', m).style.minHeight = '260px'; }
+  });
+});
+
+/* ==================================================================
+   네이버 블로그 복사 — 네이버 에디터(스마트에디터 ONE)는 HTML 코드를 받지 않지만
+   '서식 있는 붙여넣기'는 받습니다. 그래서 네이버가 알아듣는 단순한 서식으로 다시 만들어
+   클립보드에 서식째 담고, 네이버 글쓰기 본문에 ⌘V 만 하면 되게 합니다.
+   아래 대응은 2026-11-10 붙여넣기 테스트 결과입니다.
+   - 소제목(h2·h3), 굵게·밑줄·글자색·형광펜, 인용구, 구분선, 목록, 표(배경·글자색): 그대로 들어감
+   - 사진: 아임웹 주소여도 네이버가 자기 사진으로 가져감. 캡션은 figcaption 이어야 '사진 설명'칸에 들어감
+   - 유튜브: iframe 이면 영상으로 들어감
+   - 콜아웃: 배경색 있는 1칸 표가 가장 비슷함 (인용구·이모지 문단보다 나음)
+   - 버튼: 굵은 링크. 주소만 한 줄로 두어도 링크 카드로 바뀌지 않음
+   - 목록 들여쓰기는 풀림. 토글은 네이버에 없어서 펼친 채로 넣음
+   ================================================================== */
+function nvHex(c){
+  const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || '');
+  if (!m) return c;
+  return '#' + [m[1], m[2], m[3]].map(function(x){ return (+x).toString(16).padStart(2, '0'); }).join('').toUpperCase();
+}
+function nvFrag(html){ return new DOMParser().parseFromString('<body>' + (html || '') + '</body>', 'text/html').body; }
+function nvInline(html){ return nvWalk(nvFrag(html)).trim(); }
+function nvWrap(inner, tag){ return inner ? '<' + tag + '>' + inner + '</' + tag + '>' : ''; }
+/* 글자 단위: 굵게·밑줄·기울임·취소선·링크·글자색·배경색·줄바꿈만 남깁니다 */
+function nvWalk(node){
+  let out = '';
+  node.childNodes.forEach(function(n){
+    if (n.nodeType === 3){ out += esc(n.nodeValue.replace(/ /g, ' ')); return; }
+    if (n.nodeType !== 1) return;
+    const tag = n.tagName.toLowerCase();
+    if (tag === 'br'){ out += '<br>'; return; }
+    if (tag === 'ul' || tag === 'ol'){ out += nvList(n, tag); return; }
+    let inner = nvWalk(n);
+    if (tag === 'strong' || tag === 'b'){ out += nvWrap(inner, 'b'); return; }
+    if (tag === 'u' || tag === 'ins'){ out += nvWrap(inner, 'u'); return; }
+    if (tag === 'em' || tag === 'i'){ out += nvWrap(inner, 'i'); return; }
+    if (tag === 's' || tag === 'strike' || tag === 'del'){ out += nvWrap(inner, 's'); return; }
+    if (tag === 'a'){
+      const h = normHref(n.getAttribute('href') || '');
+      out += /^(https?:|mailto:|tel:)/i.test(h) ? '<a href="' + esc(h) + '" target="_blank">' + inner + '</a>' : inner;
+      return;
+    }
+    if (!inner) return;
+    if (n.hasAttribute('data-code')){ out += '<span style="background-color:#F1F3F5;">' + inner + '</span>'; return; }
+    const st = n.style;
+    const fw = st.fontWeight;
+    if (fw === 'bold' || parseInt(fw, 10) >= 600) inner = '<b>' + inner + '</b>';
+    const deco = (st.textDecorationLine || '') + ' ' + (st.textDecoration || '');
+    if (/underline/.test(deco)) inner = '<u>' + inner + '</u>';
+    if (/line-through/.test(deco)) inner = '<s>' + inner + '</s>';
+    if (st.fontStyle === 'italic') inner = '<i>' + inner + '</i>';
+    if (st.color) inner = '<span style="color:' + nvHex(st.color) + ';">' + inner + '</span>';
+    const bg = st.backgroundColor;
+    if (bg && !/transparent|rgba\(0, 0, 0, 0\)/.test(bg)) inner = '<span style="background-color:' + nvHex(bg) + ';">' + inner + '</span>';
+    out += inner;
+  });
+  return out;
+}
+function nvList(el, tag){
+  let s = '';
+  Array.prototype.forEach.call(el.children, function(li){
+    if (li.tagName === 'LI') s += '<li>' + (nvWalk(li).trim() || '<br>') + '</li>';
+  });
+  return s ? '<' + tag + '>' + s + '</' + tag + '>' : '';
+}
+function nvAlign(a){ return a === 'center' || a === 'right' ? ' style="text-align:' + a + ';"' : ''; }
+const NV_HEAD_PX = {h2:24, h3:19, h4:16};
+function nvHeading(tag, inner, align){
+  return '<' + tag + ' style="font-size:' + NV_HEAD_PX[tag] + 'px;font-weight:bold;' +
+    (align === 'center' || align === 'right' ? 'text-align:' + align + ';' : '') + '">' + inner + '</' + tag + '>';
+}
+function nvImage(b){
+  const cap = nvInline(b.caption || '');
+  if (b.mode === 'url' && b.url){
+    return '<figure><img src="' + esc(b.url) + '" alt="' + esc(b.alt || '') + '">' +
+      (cap ? '<figcaption>' + cap + '</figcaption>' : '') + '</figure>';
+  }
+  return '<p style="text-align:center;"><span style="color:#E03131;"><b>[사진 자리: ' + esc(b.name || b.alt || '이름 없음') + ']</b></span></p>' +
+    (cap ? '<p style="text-align:center;"><span style="font-size:13px;color:#888888;">' + cap + '</span></p>' : '');
+}
+function nvCallout(b){
+  let inner = nvBlocks(b.children || []);
+  if (!inner) return '';
+  if (b.icon){
+    const icon = esc(b.icon) + ' ';
+    inner = /^<(p|h2|h3|h4)\b[^>]*>/.test(inner) ? inner.replace(/^(<(?:p|h2|h3|h4)\b[^>]*>)/, '$1' + icon) : '<p>' + icon + '</p>' + inner;
+  }
+  const bg = b.bg === 'transparent' ? '' : (b.bg || CALLOUT_BG_DEFAULT);
+  const box = 'padding:16px 20px;' + (bg ? 'background-color:' + bg + ';border:1px solid ' + bg + ';' : 'border:1px solid #E5E5E5;');
+  return '<table style="width:100%;border-collapse:collapse;"><tr><td style="' + box + '">' + inner + '</td></tr></table>';
+}
+function nvTable(b){
+  tblFix(b);
+  if (!b.rows.some(function(row){ return row.some(function(c){ return !isBlank(c.h); }); })) return '';
+  const cw = b.colW || [];
+  let s = '<table style="width:100%;border-collapse:collapse;">';
+  b.rows.forEach(function(row, ri){
+    s += '<tr>';
+    row.forEach(function(c, ci){
+      const head = (b.hRow && ri === 0) || (b.hCol && ci === 0);
+      const bg = c.bg || b.rowBg[ri] || b.colBg[ci] || (head ? '#F1F3F5' : '');
+      const w = ri === 0 && cw[ci] ? 'width:' + Math.round(cw[ci] * 100) + '%;' : '';
+      let inner = nvInline(c.h);
+      if (head && inner) inner = '<b>' + inner + '</b>';
+      s += '<td style="border:1px solid #DDDDDD;padding:8px 12px;text-align:' + b.align[ci] + ';' + w +
+        (bg ? 'background-color:' + bg + ';' : '') + '">' + (inner || '<br>') + '</td>';
+    });
+    s += '</tr>';
+  });
+  return s + '</table>';
+}
+function nvBlock(b){
+  const kids = Array.isArray(b.children) ? b.children : [];
+  switch (b.type){
+    case 'p': { const t = nvInline(b.html); return t ? '<p' + nvAlign(b.align) + '>' + t + '</p>' : ''; }
+    case 'h2': case 'h3': case 'h4': { const t = nvInline(b.html); return t ? nvHeading(b.type, t, b.align) : ''; }
+    case 'quote': { const t = nvInline(b.html); return t ? '<blockquote><p' + nvAlign(b.align) + '>' + t + '</p></blockquote>' : ''; }
+    case 'space': return '<p><br></p>'.repeat(Math.max(1, Math.round((+b.h || 32) / 32)));
+    case 'hr': return '<hr>';
+    case 'image': return nvImage(b);
+    case 'callout': return nvCallout(b);
+    case 'toggle': {
+      const t = nvInline(b.title || '');
+      const hl = toggleHL(b);
+      return (t ? (hl ? nvHeading(hl, t) : '<p><b>' + t + '</b></p>') : '') + nvBlocks(kids);
+    }
+    case 'button': {
+      const href = normHref(b.href);
+      let t = String(b.text || '').trim() || href;
+      if (!t) return '';
+      if (!/^(\p{Extended_Pictographic}|[→▶►»])|[→▶►»]\s*$/u.test(t)) t = '👉 ' + t;
+      return '<p' + nvAlign(b.align) + '>' + (href ? '<a href="' + esc(href) + '" target="_blank"><b>' + esc(t) + '</b></a>' : '<b>' + esc(t) + '</b>') + '</p>';
+    }
+    case 'youtube': {
+      const id = ytId(b.url);
+      return id ? '<iframe width="560" height="315" src="https://www.youtube.com/embed/' + id + '" frameborder="0" allowfullscreen></iframe>' : '';
+    }
+    case 'table': return nvTable(b);
+    case 'columns': case 'col': return nvBlocks(kids);
+    default: return kids.length ? nvBlocks(kids) : '';
+  }
+}
+/* 연달아 있는 같은 종류의 목록 블록은 한 목록으로 합칩니다 */
+function nvBlocks(list){
+  let out = '';
+  for (let i = 0; i < list.length; i++){
+    const b = list[i];
+    if (b.type === 'ul' || b.type === 'ol'){
+      let items = '', j = i;
+      while (j < list.length && list[j].type === b.type){ items += list[j].html || ''; j++; }
+      i = j - 1;
+      const el = nvFrag('<' + b.type + '>' + items + '</' + b.type + '>').firstElementChild;
+      out += el ? nvList(el, b.type) : '';
+      continue;
+    }
+    out += nvBlock(b);
+  }
+  return out;
+}
+function naverHtml(){ return nvBlocks(state.blocks); }
+function nvPlain(html){
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:-9999px;top:0;white-space:pre-wrap';
+  d.innerHTML = html;
+  document.body.appendChild(d);
+  const t = d.innerText;
+  d.remove();
+  return t;
+}
+/* 서식째 복사합니다. 편집기의 블록 복사 처리기보다 먼저 받아서 그쪽은 건너뛰게 합니다. */
+function nvCopy(html, text){
+  let ok = false;
+  const h = function(e){
+    e.stopImmediatePropagation(); e.preventDefault();
+    e.clipboardData.setData('text/html', html);
+    e.clipboardData.setData('text/plain', text);
+    ok = true;
+  };
+  window.addEventListener('copy', h, true);
+  try { document.execCommand('copy'); } catch(err){}
+  window.removeEventListener('copy', h, true);
+  if (ok) return Promise.resolve(true);
+  if (navigator.clipboard && window.ClipboardItem){
+    return navigator.clipboard.write([new ClipboardItem({
+      'text/html': new Blob([html], {type:'text/html'}),
+      'text/plain': new Blob([text], {type:'text/plain'})
+    })]).then(function(){ return true; }, function(){ return false; });
+  }
+  return Promise.resolve(false);
+}
+
+$('#bNaver').addEventListener('click', function(){
+  const html = naverHtml();
+  if (!html){ toast('복사할 내용이 없습니다'); return; }
+  const text = nvPlain(html);
+  const all = flatBlocks();
+  const imgs = all.filter(function(b){ return b.type === 'image' && b.mode === 'url' && b.url; }).length;
+  const ph = all.filter(function(b){ return b.type === 'image' && !(b.mode === 'url' && b.url); }).length;
+  const nToggle = all.filter(function(b){ return b.type === 'toggle'; }).length;
+  const nested = all.some(function(b){ return (b.type === 'ul' || b.type === 'ol') && /<(ul|ol)\b/i.test(b.html || ''); });
+  nvCopy(html, text).then(function(ok){
+    let msg = ok
+      ? '<div class="okbox"><b>본문을 복사했습니다.</b> 네이버 글쓰기 본문에 바로 붙여넣으면 됩니다.</div>'
+      : '<div class="warnbox"><b>자동 복사가 막혔습니다.</b> 아래 <b>[본문 복사]</b>를 눌러 주세요.</div>';
+    if (ph) msg += '<div class="warnbox"><b>사진 자리 ' + ph + '개</b>는 빨간 <b>[사진 자리: 파일명]</b> 글자로 들어갑니다. ' +
+      '네이버에서 그 글자를 지우고 같은 자리에 사진을 올려 주세요.</div>';
+    const notes = [];
+    if (nToggle) notes.push('토글 ' + nToggle + '개는 네이버에 접기 기능이 없어 <b>펼친 채로</b> 들어갑니다.');
+    if (nested) notes.push('들여쓴 목록은 네이버에서 <b>들여쓰기가 풀립니다</b>. 필요하면 네이버에서 다시 들여써 주세요.');
+    openModal({
+      title: '네이버 블로그에 붙여넣기',
+      body: msg +
+        '<ol class="steps" style="margin-bottom:12px">' +
+        '<li>네이버 블로그 <b>글쓰기</b>를 열고 본문 첫 줄을 클릭합니다.</li>' +
+        '<li><b>⌘V</b>로 붙여넣습니다. 사진·캡션·표·유튜브까지 함께 들어갑니다.</li>' +
+        '<li>제목은 <b>[제목 복사]</b>를 눌러 네이버 제목 칸에 따로 붙여넣습니다.</li>' +
+        '<li>콜아웃은 색 있는 1칸 표로 들어갑니다. 훑어본 뒤 임시저장하세요.</li></ol>' +
+        (notes.length ? '<p class="d">' + notes.join('<br>') + '</p>' : '') +
+        '<p class="d" style="margin-top:10px">같은 글을 그대로 올리면 네이버가 비슷한 문서로 보고 검색에서 뒤로 미룰 수 있습니다. ' +
+        '홈페이지에 먼저 발행하고, 도입부와 마무리는 네이버 독자에 맞게 조금 바꿔 주세요.</p>',
+      note: '블록 ' + all.length + '개 · 사진 ' + imgs + '장' + (ph ? ' · 사진 자리 ' + ph + '개' : ''),
+      buttons: [
+        {label:'닫기'},
+        {label:'제목 복사', close:false, act:function(){
+          const t = (state.meta && state.meta.title) || '';
+          if (!t){ toast('왼쪽 문서 정보에 제목이 없습니다'); return false; }
+          nvCopy(esc(t), t).then(function(r){ toast(r ? '제목을 복사했습니다' : '복사하지 못했습니다'); });
+          return false;
+        }},
+        {label:'본문 복사', pri:true, close:false, act:function(){
+          nvCopy(html, text).then(function(r){ toast(r ? '본문을 복사했습니다' : '복사하지 못했습니다'); });
+          return false;
+        }}
+      ]
+    });
   });
 });
 
