@@ -109,7 +109,7 @@ footer{margin-top:4px;color:var(--mute);font-size:12px;text-align:center}
 <header>
   <div>
     <h1>아티클 편집기 사용 안내</h1>
-    <p class="lead">아임웹에 올릴 글을 여기서 쓰고, 만들어진 코드를 아임웹에 붙여넣습니다. <b>편집기에 보이는 모습이 아임웹에 그대로 나옵니다.</b></p>
+    <p class="lead">블로그·웹사이트에 올릴 글을 여기서 쓰고, 만들어진 HTML을 올릴 곳에 붙여넣습니다. <b>편집기에 보이는 모습이 그대로 나옵니다.</b></p>
   </div>
   <a class="open" href="./">편집기 열기 →</a>
 </header>
@@ -120,7 +120,7 @@ footer{margin-top:4px;color:var(--mute);font-size:12px;text-align:center}
     <li><span class="st">Chrome으로 열기</span>받은 편집기 링크(또는 파일)를 <b>Chrome</b>으로 엽니다. 쓰는 글은 자동 저장됩니다.</li>
     <li><span class="st">쓰기</span>왼쪽 <span class="ui">문서 정보</span>에 제목·키워드를 넣고, 가운데 흰 화면에 본문을 씁니다.</li>
     <li><span class="st">복사</span>오른쪽 위 <span class="ui">HTML 복사</span> → 창에서 <span class="ui">복사</span>.</li>
-    <li><span class="st">아임웹에 붙여넣기</span>아임웹 글쓰기 → 툴바 <span class="ui">코드보기 &lt;/&gt;</span> → 안의 내용을 <b>전부 지우고</b> 붙여넣기 → 코드보기를 다시 끕니다.</li>
+    <li><span class="st">붙여넣기</span>올릴 곳의 HTML 입력 칸을 <b>전부 지우고</b> 붙여넣습니다. 아임웹은 글쓰기 툴바 <span class="ui">코드보기 &lt;/&gt;</span>를 켜고 붙인 뒤 다시 끕니다.</li>
     <li><span class="st">원고 보관</span>편집기 위 <span class="ui">저장</span>을 눌러 원고 파일(.json)을 내려받아 둡니다.</li>
   </ol>
 </section>
@@ -168,16 +168,16 @@ footer{margin-top:4px;color:var(--mute);font-size:12px;text-align:center}
  </div>
  <div class="col">
   <section class="card">
-    <h2><span class="n">4</span>이미지 — 아임웹에 먼저 올립니다</h2>
-    <p>편집기는 사진 파일을 직접 올리지 못합니다. 아임웹에 올린 사진의 <b>주소</b>를 가져와 씁니다.</p>
+    <h2><span class="n">4</span>이미지 — 먼저 올리고 주소를 씁니다</h2>
+    <p>편집기는 사진 파일을 직접 올리지 못합니다. 글을 올릴 곳(아임웹 등)에 먼저 올린 사진의 <b>주소</b>를 가져와 씁니다.</p>
     <ul>
-      <li>아임웹 글쓰기 화면에 쓸 사진을 <b>모두 업로드</b>합니다 (글은 안 써도 됩니다)</li>
-      <li>코드보기를 켜고 안의 내용을 <b>전체 복사</b>합니다</li>
-      <li>편집기 왼쪽 <span class="ui">이미지</span> → <span class="ui">아임웹 이미지 불러오기</span>에 붙여넣습니다</li>
+      <li>글쓰기 화면에 쓸 사진을 <b>모두 업로드</b>합니다 (글은 안 써도 됩니다)</li>
+      <li>그 화면의 HTML(아임웹은 코드보기)을 <b>전체 복사</b>합니다</li>
+      <li>편집기 왼쪽 <span class="ui">이미지</span> → <span class="ui">이미지 주소 불러오기</span>에 붙여넣습니다. 주소 목록이어도 됩니다</li>
       <li>모인 사진을 누르면 본문에 들어갑니다</li>
     </ul>
     <p>본문의 사진을 누르면 설정창이 열립니다. 너비·모서리·캡션을 정하고, <b>대체 텍스트는 꼭</b> 적어주세요. <b>✨ AI로 작성</b>을 누르면 사진·본문을 보고 써 줍니다.</p>
-    <div class="tip">사진이 아직 없으면 방식을 <b>자리표시자</b>로 두세요. 회색 상자로 자리만 잡아두고, 아임웹에서 나중에 바꿔 끼웁니다.</div>
+    <div class="tip">사진이 아직 없으면 방식을 <b>자리표시자</b>로 두세요. 회색 상자로 자리만 잡아두고, 올린 곳에서 나중에 바꿔 끼웁니다.</div>
   </section>
   <section class="card">
     <h2><span class="n">5</span>표</h2>
@@ -226,11 +226,11 @@ footer{margin-top:4px;color:var(--mute);font-size:12px;text-align:center}
     여럿이 동시에 편집하는 도구가 아닙니다. 다른 사람에게 넘길 때는 .json 파일을 보내고, 받은 사람이 <span class="ui">불러오기</span>로 엽니다.</div>
   </section>
   <section class="card">
-    <h2><span class="n">9</span>아임웹에서 고친 글 다시 가져오기</h2>
-    <p>아임웹에 붙인 뒤 거기서 손본 글도 다시 편집기로 가져와 이어 쓸 수 있습니다.</p>
+    <h2><span class="n">9</span>올린 곳에서 고친 글 다시 가져오기</h2>
+    <p>블로그에 붙인 뒤 거기서 손본 글도 다시 편집기로 가져와 이어 쓸 수 있습니다.</p>
     <ul>
-      <li>아임웹 코드보기 내용을 <b>전체 복사</b></li>
-      <li>편집기 왼쪽 <span class="ui">아임웹에서 가져오기</span> → <span class="ui">아임웹 HTML 불러오기</span>에 붙여넣기</li>
+      <li>그 글의 HTML(아임웹은 코드보기 내용)을 <b>전체 복사</b></li>
+      <li>편집기 왼쪽 <span class="ui">HTML 가져오기</span> → <span class="ui">HTML 불러오기</span>에 붙여넣기</li>
       <li><span class="ui">현재 원고 대체</span> 또는 <span class="ui">뒤에 이어붙이기</span></li>
     </ul>
     <p class="dim">잘못 불러와도 <span class="k">⌘Z</span>로 되돌릴 수 있습니다.</p>
@@ -258,7 +258,7 @@ footer{margin-top:4px;color:var(--mute);font-size:12px;text-align:center}
     <h2><span class="n">11</span>왼쪽 패널의 나머지</h2>
     <ul>
       <li><span class="ui">발행 전 점검</span>: 제목 길이, 키워드 수, 제목 순서, 이미지 대체 텍스트, 분량을 확인해 줍니다</li>
-      <li><span class="ui">웹으로 공유</span> → <span class="ui">웹페이지로 저장</span>: 아임웹에 올리기 전 검토용으로 보낼 한 장짜리 웹페이지를 만듭니다</li>
+      <li><span class="ui">웹으로 공유</span> → <span class="ui">웹페이지로 저장</span>: 블로그에 올리기 전 검토용으로 보낼 한 장짜리 웹페이지를 만듭니다</li>
       <li><span class="ui">디자인 설정</span>: 글자 크기·여백·색. <b>팀이 같은 모양을 쓰도록 바꾸지 마세요.</b> 바꿨다면 <span class="ui">기본값으로 되돌리기</span></li>
     </ul>
   </section>
@@ -266,8 +266,8 @@ footer{margin-top:4px;color:var(--mute);font-size:12px;text-align:center}
     <h2><span class="n">12</span>이럴 땐</h2>
     <ul>
       <li><b>위에 '자동 저장 꺼짐'이 떠요</b> — Chrome이 아닌 브라우저입니다. Chrome으로 다시 열거나, <span class="ui">저장</span>을 자주 눌러주세요</li>
-      <li><b>아임웹에서 모양이 달라요</b> — 코드보기 안을 <b>전부 지우고</b> 붙였는지, 붙인 뒤 코드보기를 껐는지 확인하세요</li>
-      <li><b>사진 대신 회색 상자가 나와요</b> — 자리표시자입니다. 아임웹에서 사진으로 바꿔 끼우세요</li>
+      <li><b>올린 곳에서 모양이 달라요</b> — HTML 입력 칸을 <b>전부 지우고</b> 붙였는지, 붙인 뒤 HTML 입력(아임웹은 코드보기)을 껐는지 확인하세요</li>
+      <li><b>사진 대신 회색 상자가 나와요</b> — 자리표시자입니다. 올린 곳에서 사진으로 바꿔 끼우세요</li>
       <li><b>더 알고 싶어요</b> — 편집기 왼쪽 맨 아래 <span class="ui">도움말</span></li>
     </ul>
   </section>
