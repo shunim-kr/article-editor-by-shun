@@ -373,7 +373,8 @@ body.col-resizing .bd{pointer-events:none}
     <button class="btn" id="bImport">불러오기</button>
     <button class="btn" id="bExportJson">저장</button>
     <button class="btn" id="bNaver" title="네이버 블로그 글쓰기에 ⌘V 로 붙여넣을 수 있게 서식째 복사합니다">네이버 복사</button>
-    <button class="btn pri" id="bHtml">HTML 복사</button>
+    <button class="btn" id="bHtmlExt" title="아임웹이 아닌 곳에 붙일 HTML을 복사합니다. 끝에 저작권 안내가 붙습니다">외부용 HTML</button>
+    <button class="btn pri" id="bHtml" title="아임웹 블로그에 붙일 HTML을 복사합니다. 저작권 안내는 게시판이 붙입니다">HTML 복사</button>
   </div>
 
   <div id="body">
@@ -544,6 +545,8 @@ body.col-resizing .bd{pointer-events:none}
             <code>⠿</code> → <code>전환</code>. 본문을 제목·인용·콜아웃·토글·목록으로 바꿉니다. 토글로 바꾸면 글이 <b>제목 칸</b>으로 들어가고, 목록을 본문으로 바꾸면 <b>항목마다 문단</b>이 하나씩 생깁니다.<br><br>
             <b style="color:var(--ink)">HTML 되가져오기</b><br>
             다른 곳에 붙인 뒤 손본 글을 다시 편집기로 가져오려면 사이드바의 <code>HTML 불러오기</code>. 그곳의 HTML(아임웹은 코드보기 내용)을 붙여넣으면 블록으로 되돌아옵니다.<br><br>
+            <b style="color:var(--ink)">외부 채널에 붙이기</b><br>
+            아임웹이 아닌 곳에 붙일 때는 상단 <code>외부용 HTML</code>. 끝에 <b>저작권 안내</b>(© Sweetspot. All rights reserved.)가 붙어 복사됩니다. 아임웹 블로그는 게시판이 따로 붙이니 <code>HTML 복사</code>를 씁니다. 이 HTML을 다시 불러오면 저작권 안내는 빼고 가져옵니다.<br><br>
             <b style="color:var(--ink)">웹으로 공유</b><br>
             사이드바 <code>웹페이지로 저장</code> → 제목·여백을 갖춘 한 장짜리 웹페이지가 나옵니다. 블로그에 올리기 전 검토용으로 보내거나, 블로그에 안 맞는 글을 링크로 공유할 때 씁니다.<br><br>
             <b style="color:var(--ink)">원고 관리</b><br>
@@ -1457,6 +1460,21 @@ function exportHtml(){
   const d = state.design;
   return state.blocks.map(function(b){ return exportBlock(b,d); }).filter(Boolean).join('\n\n');
 }
+
+/* 외부 채널용 저작권 안내. 아임웹 블로그는 게시판 하단 코드(ss-copyright)가 이미 붙이므로 'HTML 복사'에는 넣지 않고
+   '외부용 HTML'에만 붙입니다. 글자 크기·색은 2026-11 아임웹 발행본의 ss-copyright 와 같고,
+   사용자가 보여준 화면처럼 위 구분선 없이 64px 띄웁니다. 다른 곳에선 글꼴이 바뀔 수 있어 본문과 같은 글꼴을 직접 겁니다. */
+const COPYRIGHT_TITLE = '© Sweetspot. All rights reserved.';
+const COPYRIGHT_TEXT = '본 콘텐츠의 저작권은 스위트스팟에 있으며, 무단 복제·배포·수정 및 상업적 이용을 금지합니다. ' +
+  '콘텐츠의 일부를 인용할 경우 반드시 출처를 명시해 주세요. 저작권 침해가 확인될 경우 관련 법령에 따라 법적 조치가 이루어질 수 있습니다.';
+function copyrightHtml(){
+  return '<div style="' + css({margin:'64px 0 0', 'text-align':'left', 'word-break':'keep-all'}) + '">' +
+    '<p style="' + css({'font-family':FONT, 'font-size':'13px', 'line-height':1.6, 'font-weight':600, color:'#8b929c', margin:'0 0 6px'}) + '">' +
+      esc(COPYRIGHT_TITLE) + '</p>' +
+    '<p style="' + css({'font-family':FONT, 'font-size':'13px', 'line-height':1.7, color:'#9ca3af', margin:'0'}) + '">' +
+      esc(COPYRIGHT_TEXT) + '</p></div>';
+}
+function exportHtmlExternal(){ return exportHtml() + '\n\n' + copyrightHtml(); }
 
 /* ==================================================================
    렌더링
@@ -5040,8 +5058,11 @@ $('#bPage').addEventListener('click', function(){
   });
 });
 
-$('#bHtml').addEventListener('click', function(){
-  const html = exportHtml();
+$('#bHtml').addEventListener('click', function(){ openHtmlModal(false); });
+$('#bHtmlExt').addEventListener('click', function(){ openHtmlModal(true); });
+/* ext: 외부 채널용 — 끝에 저작권 안내를 붙입니다 */
+function openHtmlModal(ext){
+  const html = ext ? exportHtmlExternal() : exportHtml();
   const ph = state.blocks.filter(function(b){ return b.type==='image' && b.mode==='placeholder'; }).length;
   const noAlt = state.blocks.filter(function(b){ return b.type==='image' && !b.alt; }).length;
   let warn = '';
@@ -5049,12 +5070,18 @@ $('#bHtml').addEventListener('click', function(){
   if (noAlt) warn += '<div class="warnbox"><b>대체 텍스트가 없는 이미지 '+noAlt+'개</b>가 있습니다. SEO와 웹접근성에 불리합니다.</div>';
   /* 토글은 아임웹이 발행할 때 기능을 지우므로, 게시판 상단 코드의 스크립트가 있어야 접히고 펴집니다 */
   const nToggle = flatBlocks().filter(function(b){ return b.type === 'toggle'; }).length;
-  if (nToggle) warn += '<div class="okbox"><b>토글 '+nToggle+'개</b>가 들어 있습니다. 글을 올리는 사이트에 <b>사이트 공통 코드</b>(디자인 설정 → 모바일 대응)를 '+
+  if (nToggle && !ext) warn += '<div class="okbox"><b>토글 '+nToggle+'개</b>가 들어 있습니다. 글을 올리는 사이트에 <b>사이트 공통 코드</b>(디자인 설정 → 모바일 대응)를 '+
     '<b>이미 넣어두셨다면 아무것도 하지 않아도 됩니다</b> — 글마다 바꿔 넣을 필요는 없습니다. '+
     '처음 한 번만 넣으면 되고, 다른 사이트·게시판에 올리는 글이라면 그곳에도 한 번 넣어주세요.</div>';
+  if (nToggle && ext) warn += '<div class="warnbox"><b>토글 '+nToggle+'개</b>가 들어 있습니다. 붙이는 곳에 <b>사이트 공통 코드</b>(디자인 설정 → 모바일 대응)를 넣을 수 없으면 '+
+    '토글이 <b>펼친 채로</b> 보입니다. 내용은 모두 보이지만 접고 펴지는 않습니다.</div>';
+  const top = ext
+    ? '<div class="okbox">맨 끝에 <b>저작권 안내</b>(© Sweetspot. All rights reserved. + 무단 복제 금지 문구)가 붙어 있습니다. '+
+      '아임웹 블로그에는 게시판이 따로 붙이니 <b>HTML 복사</b>를 쓰세요.</div>'
+    : '';
   openModal({
-    title:'붙여넣을 HTML',
-    body: warn +
+    title: ext ? '외부 채널용 HTML' : '붙여넣을 HTML',
+    body: top + warn +
       '<ol class="steps" style="margin-bottom:14px">'+
       '<li>아래 <b>[복사]</b>를 누릅니다.</li>'+
       '<li>글을 올릴 곳의 <b>HTML 입력 칸</b>을 엽니다. 아임웹은 글쓰기 툴바의 <b>코드보기(&lt;/&gt;)</b>입니다.</li>'+
@@ -5064,13 +5091,14 @@ $('#bHtml').addEventListener('click', function(){
     note: html.length.toLocaleString()+'자 · 블록 '+state.blocks.length+'개',
     buttons:[{label:'닫기'},{label:'복사', pri:true, close:false, act:function(m){
       const ta = $('#outHtml', m); ta.select();
-      navigator.clipboard.writeText(html).then(function(){ toast('HTML을 복사했습니다'); })
-        .catch(function(){ document.execCommand('copy'); toast('HTML을 복사했습니다'); });
+      const msg = ext ? '외부 채널용 HTML을 복사했습니다 (저작권 안내 포함)' : 'HTML을 복사했습니다';
+      navigator.clipboard.writeText(html).then(function(){ toast(msg); })
+        .catch(function(){ document.execCommand('copy'); toast(msg); });
       return false;
     }}],
     onOpen:function(m){ $('#outHtml', m).style.minHeight = '260px'; }
   });
-});
+}
 
 /* ==================================================================
    네이버 블로그 복사 — 네이버 에디터(스마트에디터 ONE)는 HTML 코드를 받지 않지만
@@ -5940,6 +5968,13 @@ function importHtml(html){
   box.innerHTML = String(html || '')
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '');
+  /* 외부용 HTML 이 붙인 저작권 안내는 원고가 아니므로 빼고 가져옵니다(다시 내보낼 때 두 번 붙지 않게).
+     묶음째 남았으면 묶음을, 문단만 남았으면 두 문단을 각각 뺍니다. */
+  Array.from(box.querySelectorAll('div,p,section,footer')).forEach(function(el){
+    if (!box.contains(el)) return;
+    const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (t.indexOf(COPYRIGHT_TITLE) === 0 || t === COPYRIGHT_TEXT) el.remove();
+  });
   const out = [];
   Array.from(box.children).forEach(function(el){ impNode(el, out); });
   if (!out.length){
