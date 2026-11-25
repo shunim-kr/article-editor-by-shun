@@ -372,7 +372,7 @@ body.col-resizing .bd{pointer-events:none}
     <button class="btn" id="bNew">새로 쓰기</button>
     <button class="btn" id="bImport">불러오기</button>
     <button class="btn" id="bExportJson">저장</button>
-    <button class="btn" id="bNaver" title="네이버 블로그 글쓰기에 ⌘V 로 붙여넣을 수 있게 서식째 복사합니다">네이버 복사</button>
+    <button class="btn" id="bNaver" title="네이버 블로그 글쓰기에 ⌘V 로 붙여넣을 수 있게 서식째 복사합니다. 끝에 저작권 안내가 붙습니다">네이버 복사</button>
     <button class="btn" id="bHtmlExt" title="아임웹이 아닌 곳에 붙일 HTML을 복사합니다. 끝에 저작권 안내가 붙습니다">외부용 HTML</button>
     <button class="btn pri" id="bHtml" title="아임웹 블로그에 붙일 HTML을 복사합니다. 저작권 안내는 게시판이 붙입니다">HTML 복사</button>
   </div>
@@ -546,7 +546,7 @@ body.col-resizing .bd{pointer-events:none}
             <b style="color:var(--ink)">HTML 되가져오기</b><br>
             다른 곳에 붙인 뒤 손본 글을 다시 편집기로 가져오려면 사이드바의 <code>HTML 불러오기</code>. 그곳의 HTML(아임웹은 코드보기 내용)을 붙여넣으면 블록으로 되돌아옵니다.<br><br>
             <b style="color:var(--ink)">외부 채널에 붙이기</b><br>
-            아임웹이 아닌 곳에 붙일 때는 상단 <code>외부용 HTML</code>. 끝에 <b>저작권 안내</b>(© Sweetspot. All rights reserved.)가 붙어 복사됩니다. 아임웹 블로그는 게시판이 따로 붙이니 <code>HTML 복사</code>를 씁니다. 이 HTML을 다시 불러오면 저작권 안내는 빼고 가져옵니다.<br><br>
+            아임웹이 아닌 곳에 붙일 때는 상단 <code>외부용 HTML</code>. 끝에 <b>저작권 안내</b>(© Sweetspot. All rights reserved.)가 붙어 복사됩니다. <code>네이버 복사</code>에도 같은 안내가 붙습니다. 아임웹 블로그는 게시판이 따로 붙이니 <code>HTML 복사</code>를 씁니다. 이 HTML을 다시 불러오면 저작권 안내는 빼고 가져옵니다.<br><br>
             <b style="color:var(--ink)">웹으로 공유</b><br>
             사이드바 <code>웹페이지로 저장</code> → 제목·여백을 갖춘 한 장짜리 웹페이지가 나옵니다. 블로그에 올리기 전 검토용으로 보내거나, 블로그에 안 맞는 글을 링크로 공유할 때 씁니다.<br><br>
             <b style="color:var(--ink)">원고 관리</b><br>
@@ -1462,7 +1462,7 @@ function exportHtml(){
 }
 
 /* 외부 채널용 저작권 안내. 아임웹 블로그는 게시판 하단 코드(ss-copyright)가 이미 붙이므로 'HTML 복사'에는 넣지 않고
-   '외부용 HTML'에만 붙입니다. 글자 크기·색은 2026-11 아임웹 발행본의 ss-copyright 와 같고,
+   '외부용 HTML'과 '네이버 복사'(nvCopyright)에만 붙입니다. 글자 크기·색은 2026-11 아임웹 발행본의 ss-copyright 와 같고,
    사용자가 보여준 화면처럼 위 구분선 없이 64px 띄웁니다. 다른 곳에선 글꼴이 바뀔 수 있어 본문과 같은 글꼴을 직접 겁니다. */
 const COPYRIGHT_TITLE = '© Sweetspot. All rights reserved.';
 const COPYRIGHT_TEXT = '본 콘텐츠의 저작권은 스위트스팟에 있으며, 무단 복제·배포·수정 및 상업적 이용을 금지합니다. ' +
@@ -5256,7 +5256,17 @@ function nvBlocks(list){
   }
   return out;
 }
-function naverHtml(){ return nvBlocks(state.blocks); }
+/* 끝에 붙는 저작권 안내 — 외부용 HTML 과 같은 글·색. 네이버는 div 여백을 버리므로 빈 줄 두 개(약 64px)로 띄우고,
+   글자 크기는 네이버 글자 크기 목록에 있는 13px 로 둡니다. */
+function nvCopyright(){
+  return '<p><br></p><p><br></p>' +
+    '<p><span style="font-size:13px;color:#8B929C;"><b>' + esc(COPYRIGHT_TITLE) + '</b></span></p>' +
+    '<p><span style="font-size:13px;color:#9CA3AF;">' + esc(COPYRIGHT_TEXT) + '</span></p>';
+}
+function naverHtml(){
+  const body = nvBlocks(state.blocks);
+  return body ? body + nvCopyright() : '';
+}
 function nvPlain(html){
   const d = document.createElement('div');
   d.style.cssText = 'position:fixed;left:-9999px;top:0;white-space:pre-wrap';
@@ -5311,7 +5321,7 @@ $('#bNaver').addEventListener('click', function(){
       body: msg +
         '<ol class="steps" style="margin-bottom:12px">' +
         '<li>네이버 블로그 <b>글쓰기</b>를 열고 본문 첫 줄을 클릭합니다.</li>' +
-        '<li><b>⌘V</b>로 붙여넣습니다. 사진·캡션·표·유튜브까지 함께 들어갑니다.</li>' +
+        '<li><b>⌘V</b>로 붙여넣습니다. 사진·캡션·표·유튜브와 맨 끝 <b>저작권 안내</b>까지 함께 들어갑니다.</li>' +
         '<li>제목은 <b>[제목 복사]</b>를 눌러 네이버 제목 칸에 따로 붙여넣습니다.</li>' +
         '<li>콜아웃은 색 있는 1칸 표로 들어갑니다. 훑어본 뒤 임시저장하세요.</li></ol>' +
         (notes.length ? '<p class="d">' + notes.join('<br>') + '</p>' : '') +
