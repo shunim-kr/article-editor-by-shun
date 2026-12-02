@@ -517,6 +517,14 @@ body.col-resizing .bd{pointer-events:none}
         </div>
       </details>
 
+      <details class="pnl">
+        <summary><span class="arw">▶</span>UTM 시트 기록</summary>
+        <div class="in">
+          <button class="btn sm" id="bUtmHook" style="width:100%;justify-content:center">시트 연결 설정</button>
+          <div class="empty"><b>네이버 복사</b> 때 붙인 UTM을 UTM 세팅 시트에 바로 기록하도록 연결합니다. 한 번만 하면 됩니다.</div>
+        </div>
+      </details>
+
       <details class="pnl" open>
         <summary><span class="arw">▶</span>이미지</summary>
         <div class="in">
@@ -5894,10 +5902,12 @@ const UTM_GS = String.raw`/* 스위트스팟 아티클 편집기 → UTM 세팅 
    편집기 네이버 복사 창의 [시트에 기록]이 보낸 줄을 'UTM빌더' 탭 맨 아래에 붙입니다.
    - 윗줄이 수식인 칸(주·utm_id·UTM 함수)은 윗줄 수식을 그대로 이어 붙이고, 서식도 윗줄을 따릅니다.
    - 최종 UTM 링크(L열)가 이미 있는 줄은 다시 넣지 않습니다.
-   이 코드는 편집기가 만들었습니다. TOKEN 은 편집기 연결 주소와 짝이니 바꾸지 마세요. */
+   - 연결 암호는 코드에 없습니다. 배포 뒤 편집기에서 처음 [연결 확인]을 누를 때 정해져 이 프로젝트의
+     '스크립트 속성' EDITOR_TOKEN 에 저장되고, 그다음부터는 같은 암호만 받습니다.
+     암호를 바꾸려면 프로젝트 설정 → 스크립트 속성에서 EDITOR_TOKEN 을 지우고 편집기에서 다시 연결하세요.
+   이 코드는 편집기가 만들었습니다. */
 var SHEET_ID = '%SHEET%';
 var TAB = 'UTM빌더';
-var TOKEN = '%TOKEN%';
 
 function doPost(e) {
   var res;
@@ -5907,13 +5917,14 @@ function doPost(e) {
 }
 
 function editorUtm_(b) {
-  if (!b || b.token !== TOKEN) return {ok: false, error: 'token'};
-  var ss = SpreadsheetApp.openById(SHEET_ID);
-  var sh = ss.getSheetByName(TAB);
-  if (!sh) return {ok: false, error: 'tab'};
+  if (!b) return {ok: false, error: 'token'};
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
+    if (!editorUtmToken_(b.token, b.ping)) return {ok: false, error: 'token'};
+    var ss = SpreadsheetApp.openById(SHEET_ID);
+    var sh = ss.getSheetByName(TAB);
+    if (!sh) return {ok: false, error: 'tab'};
     var pos = editorUtmPos_(sh);
     if (b.ping) return {ok: true, tab: TAB, last: pos.last};
     var items = (b.rows || []).slice(0, 50).filter(editorUtmValid_);
@@ -5949,6 +5960,18 @@ function editorUtm_(b) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* 처음 연결 확인 때 받은 암호(32자리)를 저장하고, 그다음부터는 같은 암호만 받습니다 */
+function editorUtmToken_(t, ping) {
+  var p = PropertiesService.getScriptProperties();
+  var cur = p.getProperty('EDITOR_TOKEN');
+  if (!cur) {
+    if (!ping || !/^[0-9a-f]{32}$/.test(t || '')) return false;
+    p.setProperty('EDITOR_TOKEN', t);
+    return true;
+  }
+  return t === cur;
 }
 
 /* 머리글('랜딩페이지 주소')이 있는 줄과, D열(랜딩)에 값이 있는 마지막 줄을 찾습니다 */
@@ -6071,7 +6094,7 @@ function openUtmHook(back){
         if (!id){ toast('UTM 세팅 시트 주소를 먼저 붙여넣어 주세요'); $('#hkSheet', m).focus(); return; }
         const x = Object.assign(hookGet(), {sheet:id});
         hookSet(x);
-        plainCopy(UTM_GS.replace('%SHEET%', id).replace('%TOKEN%', x.token)).then(function(ok){
+        plainCopy(UTM_GS.replace('%SHEET%', id)).then(function(ok){
           toast(ok ? 'Apps Script 코드를 복사했습니다' : '복사하지 못했습니다');
         });
       });
@@ -6124,6 +6147,7 @@ function utmStatus(r, dirty){
   return {cls:cls, t:t};
 }
 
+$('#bUtmHook').addEventListener('click', function(){ openUtmHook(); });
 $('#bNaver').addEventListener('click', function(){
   const base = naverHtml();
   if (!base){ toast('복사할 내용이 없습니다'); return; }
