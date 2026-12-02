@@ -89,9 +89,9 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .fld label{display:block;font-size:11.5px;font-weight:600;color:var(--sub);margin-bottom:5px}
 .fld input[type=text],.fld input[type=number],.fld textarea,.fld select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:13px}
 .fld input:focus,.fld textarea:focus,.fld select:focus{outline:none;border-color:#9aa4b0}
-.fld .hint{font-size:11px;color:var(--mute);margin-top:4px;line-height:1.5}
-.fld .hint.warn{color:#c2410c}
-.fld .hint.ok{color:#15803d}
+.fld .hint,.insp > .hint,.insp details .hint{font-size:11px;color:var(--mute);margin-top:4px;line-height:1.5}
+.fld .hint.warn,.insp > .hint.warn{color:#c2410c}
+.fld .hint.ok,.insp > .hint.ok{color:#15803d}
 .row{display:flex;gap:8px;align-items:center}
 .rng{display:flex;align-items:center;gap:9px}
 .rng input[type=range]{flex:1;accent-color:var(--accent)}
@@ -256,6 +256,14 @@ body.col-resizing .bd{pointer-events:none}
 .seg button{flex:1;border:0;background:#fff;padding:7px 4px;font-size:12px;font-weight:600;color:var(--sub);cursor:pointer;border-right:1px solid var(--line2)}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--accent);color:#fff}
+/* 배너 색 레시피·버튼 스타일 고르기 */
+.rcp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rcp button{border:1px solid var(--line);border-radius:8px;padding:5px;background:#fff;cursor:pointer;text-align:left;font-size:11px;line-height:1.3;color:var(--ink);font-weight:600;min-width:0}
+.rcp button i{display:block;height:18px;border-radius:5px;margin-bottom:4px;border:1px solid rgba(0,0,0,.06)}
+.rcp button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.insp details.more{border:1px solid var(--line);border-radius:8px;padding:0 10px 10px;background:#fff;margin-top:4px}
+.insp details.more summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--sub);padding:8px 0 4px}
+@media (max-width:700px){.rcp{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* ---------- 팝오버 공통 ---------- */
 .pop{position:fixed;z-index:70;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 12px 34px rgba(20,28,38,.18);display:none}
@@ -556,6 +564,8 @@ body.col-resizing .bd{pointer-events:none}
             문단 사이를 더 띄우고 싶을 때 <code>/여백</code>. 소·중·대 또는 <b>직접 입력(px)</b>으로 높이를 정합니다. 편집기에서는 줄무늬로 보이지만 발행하면 빈 공간만 남습니다.<br><br>
             <b style="color:var(--ink)">버튼 · 영상</b><br>
             편집기에서 버튼을 누르면 링크로 이동하지 않고 <b>설정창</b>이 열립니다. 링크는 설정창의 <code>열어보기</code>로 확인하세요. 풀와이드 버튼도 눌러서 바로 수정할 수 있습니다.<br><br>
+            <b style="color:var(--ink)">배너 · 그라데이션 버튼</b><br>
+            <code>/배너</code>로 CTA 배너를 넣습니다. 설정창에서 유형 5가지(가로형·숫자·가운데·카드·태그)와 색 레시피 10개를 고르고, 색은 직접 바꿀 수도 있습니다. 버튼 블록은 설정창 <b>스타일</b>에서 그라데이션 버튼 9가지를 고릅니다. 아임웹은 발행할 때 그라데이션을 지울 수 있어서 <b>사이트 공통 코드</b>가 다시 입힙니다. 공통 코드를 새로 넣지 않으면 단색으로 보입니다.<br><br>
             <b style="color:var(--ink)">되돌리기</b><br>
             <code>⌘Z</code> 되돌리기 · <code>⇧⌘Z</code> 다시 실행. 상단 <code>↶ ↷</code> 버튼도 같습니다. 삭제한 블록도 되살아납니다. 타이핑은 덩어리로 묶여 기록됩니다.<br><br>
             <b style="color:var(--ink)">복사</b><br>
@@ -648,6 +658,7 @@ const TYPES = {
   space:  {label:'여백',        icon:'↕'},
   image:  {label:'이미지',      icon:'▨'},
   button: {label:'버튼',        icon:'▭'},
+  banner: {label:'배너',        icon:'▬'},
   youtube:{label:'유튜브',      icon:'▶'}
 };
 
@@ -750,7 +761,9 @@ function newBlock(type, extra){
     for (let i = 0; i < n; i++) b.children.push(newBlock('col'));
   }
   if (type==='image')   Object.assign(b, {mode:'placeholder', url:'', name:'', alt:'', caption:'', width:100, round:false});
-  if (type==='button')  Object.assign(b, {text:'문의하기', href:'', blank:true, shape:'round', bg:null, fg:'#FFFFFF', size:'md', full:false, align:'center'});
+  if (type==='button')  Object.assign(b, {text:'문의하기', href:'', blank:true, shape:'round', bg:null, fg:'#FFFFFF', size:'md', full:false, align:'center', preset:''});
+  if (type==='banner')  Object.assign(b, {variant:'promo', recipe:'sweet', colors:null, btnStyle:'recipe', shape:'auto', href:'', blank:true},
+                                        BANNER_VARIANTS.promo.copy);
   if (type==='youtube') Object.assign(b, {url:''});
   if (type==='space')   Object.assign(b, {h:32});
   if (type==='table')   Object.assign(b, {rows:[tblRow(3), tblRow(3), tblRow(3)], hRow:true, hCol:false,
@@ -840,6 +853,7 @@ function mobileCss(){
   add(Math.max(14, d.bodySize - 2), 0.92);           /* 표 칸 */
   add(Math.max(15, d.bodySize), 0.9);                 /* 토글 제목 */
   Object.keys(BTN_SIZE).forEach(function(k){ add(BTN_SIZE[k].f, 0.9); });
+  add(26, 0.82); add(21, 0.88); add(52, 0.8);          /* 배너 큰 글·카드형 큰 글·숫자 */
   sizes.sort(function(a, b){ return b[0] - a[0]; });
   const sel = function(prop, val){
     return '[style*="Pretendard"][style*="' + prop + ':' + val + '"],\n' +
@@ -863,6 +877,7 @@ function mobileCss(){
   });
   /* 아임웹이 발행할 때 표를 감싼 칸의 overflow-x 를 지웁니다. 넓은 표가 화면 밖으로 나가지 않게 여기서 되살립니다. */
   out += 'div:has(> table[style*="min-width"]){overflow-x:auto !important;-webkit-overflow-scrolling:touch;}\n';
+  out += ctaCss();
   out += '</style>\n';
   /* 토글 — 아임웹이 details 를 지우므로 스크립트로 접고 폅니다 */
   return out + TOGGLE_JS + '\n<!-- ▲ 아티클 편집기 코드 끝 -->';
@@ -1016,6 +1031,278 @@ function btnStyle(b, d){
   if (b.full) Object.assign(st, {display:'block', width:'100%', 'text-align':'center', 'box-sizing':'border-box'});
   else st.display = 'inline-block';
   return st;
+}
+
+/* ==================================================================
+   그라데이션 버튼 · CTA 배너 (2026-12-02, 시안: CTA_배너_버튼_시안.html)
+   아임웹은 발행할 때 그라데이션(background-image)·그림자를 지울 가능성이 큽니다(HTMLPurifier 로 보임).
+   그래서 ① 글 안에는 그라데이션과 함께 '대신 나올 단색(fb)'을 같이 쓰고
+   ② 사이트 공통 코드(ctaCss)가 그 단색 값으로 버튼·배너를 찾아 그라데이션을 다시 입힙니다.
+   fb 는 프리셋·레시피마다 겹치지 않는 값이어야 합니다 — 공통 코드가 이 값으로 알아봅니다.
+   ================================================================== */
+const BTN_PRESETS = [
+  {id:'blueglow', name:'블루 글로우', fb:'#5A8DFE', fg:'#0D1633',
+   img:'radial-gradient(90% 140% at 50% 130%,#FFFFFF 0%,rgba(255,255,255,0) 55%),linear-gradient(90deg,#2F74FF 0%,#8DB7FF 55%,#EAF0FA 100%)',
+   border:'1px solid rgba(255,255,255,.7)', shadow:'0 8px 24px rgba(47,116,255,.35)'},
+  {id:'auroraline', name:'오로라 라인', fb:'#A78BEA', fg:'#FFFFFF',
+   ring:'linear-gradient(90deg,#6EE7D8 0%,#B794F6 50%,#FF7A93 100%)', inner:'#151518',
+   innerImg:'radial-gradient(80% 140% at 50% 0%,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 60%)'},
+  {id:'amber', name:'앰버 스모크', fb:'#2B2A2E', fg:'#FFFFFF',
+   img:'radial-gradient(55% 130% at 72% 15%,rgba(214,86,86,.6) 0%,rgba(214,86,86,0) 70%),radial-gradient(50% 130% at 28% 100%,rgba(205,170,85,.5) 0%,rgba(205,170,85,0) 70%),linear-gradient(90deg,#1E2721 0%,#2B2A2E 100%)',
+   border:'1px solid rgba(255,255,255,.22)'},
+  {id:'mintlav', name:'민트 라벤더', fb:'#CFEFEF', fg:'#111318',
+   img:'radial-gradient(70% 130% at 50% 130%,#FFFFFF 0%,rgba(255,255,255,0) 60%),linear-gradient(90deg,#8FF3E3 0%,#E6F4F4 50%,#EDB8F0 100%)',
+   border:'1px solid rgba(255,255,255,.8)'},
+  {id:'peachsky', name:'피치 스카이', fb:'#CFE3F9', fg:'#0F1830',
+   img:'radial-gradient(60% 130% at 50% 130%,#FFFFFF 0%,rgba(255,255,255,0) 60%),linear-gradient(90deg,#FFE2D2 0%,#D9EEFA 50%,#5AA8FF 100%)',
+   border:'1px solid #FFFFFF', shadow:'0 6px 18px rgba(90,168,255,.28)'},
+  {id:'cosmic', name:'코스믹', fb:'#2A2470', fg:'#FFFFFF',
+   img:'radial-gradient(30% 90% at 16% 45%,rgba(111,227,225,.9) 0%,rgba(111,227,225,0) 100%),radial-gradient(45% 120% at 60% 90%,rgba(91,61,245,.95) 0%,rgba(91,61,245,0) 100%),radial-gradient(28% 80% at 88% 12%,rgba(243,180,227,.85) 0%,rgba(243,180,227,0) 100%),linear-gradient(90deg,#1E1B4B 0%,#1E1B4B 100%)',
+   border:'1.5px solid rgba(255,255,255,.85)'},
+  {id:'nightline', name:'나이트 라인', fb:'#6E95FE', fg:'#FFFFFF',
+   ring:'linear-gradient(90deg,#D3DDFF 0%,#3E7BFF 100%)', inner:'#141519',
+   innerImg:'linear-gradient(180deg,#1E2027 0%,#121317 100%)'},
+  {id:'sweetgrad', name:'스위트 블루', fb:'#2C6BE1', fg:'#FFFFFF',
+   img:'linear-gradient(135deg,#0059BC 0%,#2F7BFF 60%,#6A8CFF 100%)',
+   shadow:'inset 0 1px 0 rgba(255,255,255,.28),0 8px 20px rgba(0,89,188,.28)'},
+  {id:'mintneon', name:'민트 네온', fb:'#00F5C1', fg:'#07122B',
+   img:'linear-gradient(90deg,#00FEBB 0%,#7CF7FF 100%)', shadow:'0 6px 18px rgba(0,254,187,.35)'}
+];
+const BTN_P = {};
+BTN_PRESETS.forEach(function(p){ BTN_P[p.id] = p; });
+/* 고르기 칸에 보일 견본 색 */
+function presetSwatch(p){ return p.ring || p.img || p.fb; }
+/* 그라데이션 버튼 한 개. p 는 프리셋 또는 단색 {fb, fg}. o = {pad, fs, radius, disp} */
+function ctaButton(p, text, href, blank, o){
+  const font = {'font-family':FONT, 'font-size':o.fs, 'font-weight':700, 'line-height':1};
+  const open = '<a href="'+esc(href)+'"'+linkTarget(href, blank)+' style="';
+  if (p.ring){
+    const outer = Object.assign({}, o.disp, {padding:'1.5px', 'border-radius':o.radius, 'background-color':p.fb,
+      'background-image':p.ring, 'text-decoration':'none'});
+    if (p.shadow) outer['box-shadow'] = p.shadow;
+    const inner = Object.assign({display:'block', padding:o.pad, 'border-radius':o.radius, 'background-color':p.inner,
+      color:p.fg, 'text-align':'center'}, font);
+    if (p.innerImg) inner['background-image'] = p.innerImg;
+    return open + css(outer) + '"><span style="' + css(inner) + '">' + esc(text) + '</span></a>';
+  }
+  const st = Object.assign({'background-color':p.fb, color:p.fg}, font,
+    {'text-decoration':'none', padding:o.pad, 'border-radius':o.radius}, o.disp, {'text-align':'center'});
+  if (p.img) st['background-image'] = p.img;
+  if (p.border) st.border = p.border;
+  if (p.shadow) st['box-shadow'] = p.shadow;
+  return open + css(st) + '">' + esc(text) + '</a>';
+}
+/* 버튼 블록에서 그라데이션 스타일을 골랐을 때 */
+function presetButtonHtml(b, d){
+  const p = BTN_P[b.preset];
+  const s = BTN_SIZE[b.size] || BTN_SIZE.md;
+  const radius = b.shape==='square' ? '0' : (b.shape==='round' ? '8px' : '999px');
+  const disp = b.full ? {display:'block', width:'100%', 'box-sizing':'border-box'} : {display:'inline-block'};
+  const href = normHref(b.href);
+  return ctaButton(p, b.text, href, b.blank !== false, {pad:s.p, fs:fluid(s.f, 0.9), radius:radius, disp:disp});
+}
+
+/* 배너 색 레시피 — bg 는 그라데이션이 지워졌을 때 남는 단색이자 공통 코드가 배너를 알아보는 값.
+   btn 이 있으면 그 버튼 프리셋을, 없으면 btnBg·btnFg 단색 버튼을 씁니다. */
+const BANNER_RECIPES = [
+  {id:'sweet', name:'스위트 블루', bg:'#0059BC', eyebrow:'#DCE8F7', title:'#FFFFFF', accent:'#00FEBB', desc:'#DCE8F7',
+   btnBg:'#00FEBB', btnFg:'#07122B', chipBg:'#1A6AC4', chipFg:'#FFFFFF', line:'#00FEBB',
+   tip:'할인·이벤트처럼 바로 눌러야 하는 배너. 지금 쓰는 이미지 배너와 같은 색입니다.'},
+  {id:'sweetg', name:'스위트 그라데이션', bg:'#0A5BC4', grad:'linear-gradient(120deg,#003B95 0%,#0059BC 50%,#176AD8 100%)',
+   eyebrow:'#FFFFFF', title:'#FFFFFF', accent:'#00FEBB', desc:'#FFFFFF', btn:'mintneon', chipBg:'#1E6CCB', chipFg:'#FFFFFF', line:'#00FEBB',
+   tip:'지금 배너에 빛이 도는 느낌을 더했습니다. 버튼도 민트 네온 그라데이션.'},
+  {id:'midnight', name:'미드나잇 오로라', bg:'#121738', grad:'linear-gradient(135deg,#0B1028 0%,#1A1F4D 60%,#2C2468 100%)',
+   eyebrow:'#A9B3D6', title:'#FFFFFF', accent:'#9CC8FF', desc:'#C3CAE3', btn:'mintlav', chipBg:'#262C5C', chipFg:'#DDE3FF', line:'#9CC8FF',
+   tip:'밤하늘처럼 깊은 남색. 파스텔 버튼이 떠 보여서 고급스럽습니다.'},
+  {id:'navylime', name:'네이비 라임', bg:'#0F1E3D', eyebrow:'#A7B3C9', title:'#FFFFFF', accent:'#C8F560', desc:'#C4CEDF',
+   btnBg:'#C8F560', btnFg:'#0F1E3D', chipBg:'#1D2E52', chipFg:'#E3EAF5', line:'#C8F560',
+   tip:'새 공간 오픈·런칭 소식처럼 확 눈에 띄어야 할 때.'},
+  {id:'violet', name:'바이올렛 피치', bg:'#4A2DD8', grad:'linear-gradient(120deg,#3A1FC2 0%,#5534E6 55%,#6B45EE 100%)',
+   eyebrow:'#EEE9FF', title:'#FFFFFF', accent:'#FFD3BA', desc:'#F1EEFF', btnBg:'#FFFFFF', btnFg:'#3A1FC2', chipBg:'#6045E8', chipFg:'#FFFFFF', line:'#FFD3BA',
+   tip:'뉴스레터 구독·콘텐츠 추천처럼 부드럽게 권할 때.'},
+  {id:'coral', name:'코랄 세일', bg:'#D4372C', eyebrow:'#FFFFFF', title:'#FFFFFF', accent:'#FFF2A0', desc:'#FFFFFF',
+   btnBg:'#18181B', btnFg:'#FFFFFF', chipBg:'#E25A4F', chipFg:'#FFFFFF', line:'#FFF2A0',
+   tip:'마감 임박·한정 혜택. 검정 버튼으로 무게를 잡습니다.'},
+  {id:'forest', name:'포레스트 크림', bg:'#14382B', eyebrow:'#A9C2B5', title:'#FFFFFF', accent:'#F3DFA8', desc:'#C9D9D0',
+   btnBg:'#F3DFA8', btnFg:'#14382B', chipBg:'#21493A', chipFg:'#E6F0EA', line:'#F3DFA8',
+   tip:'공간 소개·브랜드 이야기처럼 차분하게 마무리할 때.'},
+  {id:'ivory', name:'아이보리 라이트', bg:'#F6F3EC', eyebrow:'#6F6757', title:'#1B1B1B', accent:'#2F5BEA', desc:'#4A4A4A',
+   btnBg:'#1B1B1B', btnFg:'#FFFFFF', chipBg:'#E9E3D5', chipFg:'#4A4438', line:'#2F5BEA',
+   tip:'글 중간에 넣어도 튀지 않는 상담·문의 배너.'},
+  {id:'sky', name:'스카이 글래스', bg:'#EEF2FE', grad:'linear-gradient(120deg,#E7F0FF 0%,#F4EEFF 100%)',
+   eyebrow:'#56648A', title:'#0E1B3D', accent:'#3550F0', desc:'#3F4A66', btn:'sweetgrad', chipBg:'#DCE4FF', chipFg:'#2D3F7A', line:'#3550F0',
+   tip:'밝은 글 분위기에 맞춘 은은한 배너. 버튼만 진하게 둡니다.'},
+  {id:'black', name:'모노 블랙', bg:'#111214', eyebrow:'#9A9EA8', title:'#FFFFFF', accent:'#B8EEFF', desc:'#B9BDC6',
+   btn:'auroraline', chipBg:'#22242A', chipFg:'#D9DCE3', line:'#B8EEFF',
+   tip:'기업 행사·프리미엄 공간처럼 무게감 있게. 버튼에만 빛을 줍니다.'}
+];
+const BANNER_R = {};
+BANNER_RECIPES.forEach(function(r){ BANNER_R[r.id] = r; });
+/* 유형 — copy 는 처음 넣을 때와 유형을 바꿨는데 칸이 비어 있을 때 채우는 예시 문구 */
+const BANNER_VARIANTS = {
+  promo: {label:'가로형', use:'할인·이벤트', fields:['eyebrow','head','accent','btnText'],
+    copy:{eyebrow:'팝업스토어, 신제품 론칭, 기업행사까지', head:'2027년 행사 공간은 준비되셨나요?', accent:'대관료 최대 50% 할인', btnText:'혜택 확인하기 →'}},
+  number:{label:'숫자', use:'혜택·수치 강조', fields:['num','numLabel','eyebrow','head','btnText'],
+    copy:{num:'50%', numLabel:'최대 할인', eyebrow:'2027 상반기 얼리버드 대관', head:'행사 공간, 미리 잡을수록 가볍습니다', btnText:'혜택 확인하기 →'}},
+  center:{label:'가운데', use:'구독·글 마무리', fields:['eyebrow','head','accent','desc','btnText'],
+    copy:{eyebrow:'야근중 뉴스레터', head:'팝업·공간 마케팅 트렌드를', accent:'메일로 먼저 받아보세요', desc:'현장에서 바로 쓰는 오프라인 마케팅 인사이트를 보내 드립니다.', btnText:'무료로 구독하기 →'}},
+  card:  {label:'카드', use:'상담·문의', fields:['eyebrow','head','desc','btnText'],
+    copy:{eyebrow:'스위트스팟 상담', head:'팝업 기획부터 공간·운영까지 한 번에 상담받으세요', desc:'행사 목적에 맞는 공간과 진행 방식을 담당자가 제안해 드립니다.', btnText:'상담 신청하기 →'}},
+  chips: {label:'태그', use:'공간 추천', fields:['chips','head','accent','btnText'],
+    copy:{chips:'#성수, #팝업대관, #스테이지엑스', head:'이 글에 나온 공간, 직접 둘러보세요', accent:'스테이지 엑스 성수 52', btnText:'공간 보기 →'}}
+};
+const BANNER_FLABEL = {eyebrow:'윗줄 (작은 글)', head:'큰 글', accent:'큰 글 둘째 줄 (강조색)', desc:'설명',
+  btnText:'버튼 문구', num:'큰 숫자', numLabel:'숫자 아래 글', chips:'태그 (쉼표로 구분)'};
+function bannerVariant(b){ return BANNER_VARIANTS[b.variant] ? b.variant : 'promo'; }
+/* 유형을 바꿨을 때 그 유형에만 있는 칸이 비어 있으면 예시 문구로 채웁니다 */
+function bannerFillExamples(b){
+  const v = BANNER_VARIANTS[bannerVariant(b)];
+  v.fields.forEach(function(k){ if (b[k] === undefined || b[k] === null || b[k] === '') b[k] = v.copy[k]; });
+}
+
+/* 글자 대비·색 섞기 */
+function lumHex(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return null;
+  const n = parseInt(m[1], 16);
+  const c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function(v){ v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function contrastHex(a, b){ const A = lumHex(a), B = lumHex(b); return (A == null || B == null) ? null : (Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05); }
+function mixHex(a, b, t){
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  return '#' + [16, 8, 0].map(function(s){
+    const x = pa >> s & 255, y = pb >> s & 255;
+    return Math.round(x + (y - x) * t).toString(16).padStart(2, '0');
+  }).join('').toUpperCase();
+}
+function isHex6(v){ return /^#[0-9a-f]{6}$/i.test(v || ''); }
+
+/* 실제로 쓸 색 — 직접 고른 색(b.colors)이 있으면 그것으로 레시피를 만듭니다 */
+function bannerRecipe(b){
+  const base = BANNER_R[b.recipe] || BANNER_RECIPES[0];
+  const c = b.colors;
+  if (!c) return base;
+  const r = {id:'custom', name:'직접 고른 색', bg:c.bg, eyebrow:c.eyebrow, title:c.title, accent:c.accent, desc:c.desc,
+             btnBg:c.btnBg, btnFg:c.btnFg, btn:c.btnPreset || ''};
+  if (c.useGrad && isHex6(c.grad2)) r.grad = 'linear-gradient(120deg,' + c.bg + ' 0%,' + c.grad2 + ' 100%)';
+  r.line = r.accent;
+  const dark = (lumHex(r.bg) || 0) < 0.3;
+  r.chipBg = mixHex(r.bg, dark ? '#FFFFFF' : '#000000', dark ? 0.12 : 0.07);
+  r.chipFg = r.title;
+  return r;
+}
+/* 색을 처음 직접 바꿀 때 지금 레시피 색을 옮겨 담습니다 */
+function bannerColorsInit(b){
+  if (b.colors) return b.colors;
+  const r = BANNER_R[b.recipe] || BANNER_RECIPES[0];
+  const p = r.btn ? BTN_P[r.btn] : null;
+  const hx = r.grad ? r.grad.match(/#[0-9a-f]{6}\b/ig) : null;
+  b.colors = {bg:r.bg, useGrad:!!r.grad, grad2: hx ? hx[hx.length - 1].toUpperCase() : mixHex(r.bg, '#FFFFFF', 0.25),
+    eyebrow:r.eyebrow, title:r.title, accent:r.accent, desc:r.desc,
+    btnBg: p ? p.fb : r.btnBg, btnFg: p ? p.fg : r.btnFg, btnPreset: r.btn || ''};
+  return b.colors;
+}
+function bannerButtonPreset(b, r){
+  const sel = b.btnStyle;
+  if (sel && sel !== 'recipe' && BTN_P[sel]) return BTN_P[sel];
+  if (r.btn && BTN_P[r.btn]) return BTN_P[r.btn];
+  return {fb:r.btnBg, fg:r.btnFg};
+}
+function bannerHtml(b){
+  const v = bannerVariant(b);
+  const r = bannerRecipe(b);
+  const p = bannerButtonPreset(b, r);
+  const radius = b.shape === 'pill' ? '999px' : (b.shape === 'round' ? '10px' : ((p.img || p.ring) ? '999px' : '10px'));
+  const center = v === 'center';
+  const val = function(k){ return String(b[k] == null ? '' : b[k]).trim(); };
+  /* word-break 는 아임웹이 지우지만(공통 코드가 다시 입힘) 다른 사이트에서는 남아 단어 중간 줄바꿈을 막습니다 */
+  const P = function(t, st){ return t ? '<p style="' + css(Object.assign({'font-family':FONT, margin:'0'}, st, {'word-break':'keep-all'})) + '">' + esc(t) + '</p>' : ''; };
+  const big = v === 'card' ? '21px' : '26px';
+  const padR = center ? {} : {'padding-right':'20px'};
+  const fields = BANNER_VARIANTS[v].fields;
+  const has = function(k){ return fields.indexOf(k) >= 0 && val(k); };
+  const chips = has('chips') ? '<p style="' + css({margin:'0 0 10px'}) + '">' +
+    val('chips').split(',').map(function(s){ return s.trim(); }).filter(Boolean).map(function(t){
+      return '<span style="' + css({display:'inline-block', margin:'0 6px 6px 0', padding:'6px 12px', 'border-radius':'999px',
+        'background-color':r.chipBg, color:r.chipFg, 'font-family':FONT, 'font-size':'13px', 'font-weight':600, 'line-height':1}) + '">' + esc(t) + '</span>';
+    }).join('') + '</p>' : '';
+  const text = chips +
+    (has('eyebrow') ? P(val('eyebrow'), Object.assign({'font-size':'14px', 'line-height':1.5, 'font-weight':600, color: v === 'card' ? r.line : r.eyebrow, margin:'0 0 8px'}, padR)) : '') +
+    (has('head') ? P(val('head'), Object.assign({'font-size':big, 'line-height':1.35, 'font-weight':800, color:r.title, 'letter-spacing':'-0.3px'}, padR)) : '') +
+    (has('accent') ? P(val('accent'), Object.assign({'font-size':big, 'line-height':1.35, 'font-weight':800, color:r.accent, 'letter-spacing':'-0.3px'}, padR)) : '') +
+    (has('desc') ? P(val('desc'), Object.assign({'font-size':'15px', 'line-height':1.6, color:r.desc, margin:'10px 0 0'}, padR)) : '');
+  const href = normHref(b.href);
+  const btnTxt = val('btnText');
+  if (!text && !btnTxt) return '';
+  const box = {margin:'32px 0', padding: center ? '34px 32px 36px' : '22px 32px', 'border-radius':'16px',
+    'background-color':r.bg, 'text-align': center ? 'center' : 'left', 'font-size':'0'};
+  if (r.grad) box['background-image'] = r.grad;
+  if (v === 'card') box['border-left'] = '6px solid ' + r.line;
+  /* 칸 배치: flex 는 아임웹이 지우므로 inline-block. 부모 font-size:0 으로 칸 사이 빈칸을 없애 폭 합계 100% 가
+     한 줄에 들어가고, 칸마다 min-width 를 둬서 좁은 화면에서는 버튼 칸이 저절로 아래로 내려갑니다. */
+  const cell = function(inner, w, minw){
+    return '<div style="' + css({display:'inline-block', 'vertical-align':'middle', width:w, 'min-width':minw, padding:'6px 0'}) + '">' + inner + '</div>';
+  };
+  const btnCell = function(){
+    return btnTxt ? ctaButton(p, btnTxt, href, b.blank !== false, {pad:'16px 14px', fs:'16px', radius:radius, disp:{display:'block'}}) : '';
+  };
+  let inner;
+  if (center){
+    inner = text + (btnTxt ? '<div style="' + css({margin: text ? '22px 0 0' : '0'}) + '">' +
+      ctaButton(p, btnTxt, href, b.blank !== false, {pad:'16px 30px', fs:'16px', radius:radius, disp:{display:'inline-block'}}) + '</div>' : '');
+  } else if (v === 'number'){
+    const num = P(val('num'), {'font-size':'52px', 'line-height':1, 'font-weight':800, color:r.accent, 'letter-spacing':'-1px'}) +
+      P(val('numLabel'), {'font-size':'13px', 'line-height':1.4, 'font-weight':600, color:r.eyebrow, margin:'8px 0 0'});
+    inner = (num ? cell(num, '22%', '110px') : '') + cell(text, btnTxt ? (num ? '52%' : '74%') : (num ? '78%' : '100%'), '200px') +
+      (btnTxt ? cell(btnCell(), '26%', '160px') : '');
+  } else {
+    inner = cell(text, btnTxt ? '74%' : '100%', '250px') + (btnTxt ? cell(btnCell(), '26%', '160px') : '');
+  }
+  return '<div style="' + css(box) + '">' + inner + '</div>';
+}
+/* 글자 대비 점검 — 큰 글은 3, 작은 글은 4.5 이상이면 읽기 편합니다 */
+function bannerContrast(b){
+  const r = bannerRecipe(b), v = bannerVariant(b), f = BANNER_VARIANTS[v].fields;
+  const bgs = [r.bg].concat(r.grad ? (r.grad.match(/#[0-9a-f]{6}\b/ig) || []) : []);
+  const low = function(fg){ return Math.min.apply(null, bgs.map(function(x){ return contrastHex(fg, x) || 21; })); };
+  const p = bannerButtonPreset(b, r);
+  const out = [['큰 글', low(r.title), 3]];
+  if (f.indexOf('accent') >= 0 || f.indexOf('num') >= 0) out.push(['강조', low(r.accent), 3]);
+  if (f.indexOf('eyebrow') >= 0) out.push(['윗줄', low(v === 'card' ? r.line : r.eyebrow), 4.5]);
+  if (f.indexOf('desc') >= 0) out.push(['설명', low(r.desc), 4.5]);
+  out.push(['버튼 글', contrastHex(p.fg, p.ring ? p.inner : p.fb) || 21, 4.5]);
+  return out;
+}
+
+function bannerCkUpdate(el, b){
+  const box = el.querySelector('[data-bnck]');
+  if (!box) return;
+  const ck = bannerContrast(b);
+  const bad = ck.filter(function(x){ return x[1] < x[2]; });
+  box.className = 'hint ' + (bad.length ? 'warn' : 'ok');
+  box.textContent = '글자 대비 — ' + ck.map(function(x){ return x[0] + ' ' + x[1].toFixed(1) + (x[1] < x[2] ? ' ⚠' : ''); }).join(' · ') +
+    (bad.length ? ' · ⚠ 표시는 흐려 보일 수 있습니다' : ' · 모두 읽기 편합니다');
+}
+/* 사이트 공통 코드에 넣는 CSS — 아임웹이 지운 그라데이션·그림자를 프리셋 단색 값으로 찾아 다시 입힙니다.
+   발행본은 style 값을 'background-color:#5A8DFE;' 처럼 공백 없이 그대로 남깁니다(2026-12-02 확인). */
+function ctaCss(){
+  let s = '/* CTA 그라데이션 버튼·배너 — 아임웹이 지운 그라데이션·그림자를 다시 입힙니다 */\n';
+  BTN_PRESETS.forEach(function(p){
+    const sel = 'a[style*="background-color:' + p.fb + '" i]';
+    const decl = [];
+    if (p.ring) decl.push('background-image:' + p.ring + ' !important');
+    if (p.img) decl.push('background-image:' + p.img + ' !important');
+    if (p.shadow) decl.push('box-shadow:' + p.shadow + ' !important');
+    if (p.border && /rgba/.test(p.border)) decl.push('border:' + p.border + ' !important');
+    s += sel + '{' + decl.join(';') + ';}\n';
+    if (p.innerImg) s += sel + ' > span{background-image:' + p.innerImg + ' !important;}\n';
+  });
+  BANNER_RECIPES.forEach(function(r){
+    if (r.grad) s += 'div[style*="background-color:' + r.bg + '" i][style*="font-size:0"]{background-image:' + r.grad + ' !important;}\n';
+  });
+  /* 배너 글은 단어 중간에서 줄바꿈하지 않게 (word-break 는 발행할 때 지워짐) */
+  s += 'div[style*="font-size:0"][style*="border-radius:16px"] p{word-break:keep-all;}\n';
+  return s;
 }
 
 /* 표 — 노션 기본 모양(연한 회색 선, 제목 행은 연회색 배경).
@@ -1340,9 +1627,11 @@ function exportBlock(b, d){
     case 'button': {
       if (!b.text) return '';
       const href = normHref(b.href);
-      const a = '<a href="'+esc(href)+'"'+linkTarget(href, b.blank !== false)+' style="'+S(btnStyle(b,d))+'">'+esc(b.text)+'</a>';
+      const a = (b.preset && BTN_P[b.preset]) ? presetButtonHtml(b, d) :
+        '<a href="'+esc(href)+'"'+linkTarget(href, b.blank !== false)+' style="'+S(btnStyle(b,d))+'">'+esc(b.text)+'</a>';
       return '<div style="'+S({'text-align': b.full ? 'left' : b.align, margin:'32px 0'})+'">\n'+a+'\n</div>';
     }
+    case 'banner': return bannerHtml(b);
     case 'youtube': {
       const id = ytId(b.url);
       if (!id) return '';
@@ -1882,7 +2171,7 @@ function objPreview(b, d){
   }
   const html = exportBlock(b, d);
   if (html) return html;
-  const need = {image:'이미지를 지정하세요', button:'버튼 문구를 입력하세요', youtube:'유튜브 주소를 입력하세요'}[b.type] || '설정 필요';
+  const need = {image:'이미지를 지정하세요', button:'버튼 문구를 입력하세요', banner:'배너 문구를 입력하세요', youtube:'유튜브 주소를 입력하세요'}[b.type] || '설정 필요';
   return '<div style="margin:24px 0;padding:34px;border:1px dashed #c3cad2;border-radius:9px;text-align:center;'+
          'font-size:13px;color:#9aa4b0;background:#fafbfc">'+TYPES[b.type].icon+'  '+need+' — 클릭해서 설정</div>';
 }
@@ -1947,9 +2236,63 @@ function inspector(b){
          fld('모양', seg('shape', b.shape, [['square','사각'],['round','라운드'],['pill','캡슐']]))+
          fld('크기', seg('size', b.size, [['sm','소'],['md','중'],['lg','대']]))+
          fld('정렬', seg('align', b.align, [['left','왼쪽'],['center','가운데'],['right','오른쪽']]))+'</div>';
-    h += '<div class="g2">'+fld('배경색', colorPair('bg', b.bg, d.brand))+
-         fld('글자색', colorPair('fg', b.fg, '#FFFFFF'))+'</div>';
+    const pr = (b.preset && BTN_P[b.preset]) ? BTN_P[b.preset] : null;
+    h += fld('스타일', '<div class="rcp">'+
+      '<button data-bpreset=""'+(pr ? '' : ' class="on"')+'><i style="background:'+esc(b.bg || d.brand)+'"></i>단색</button>'+
+      BTN_PRESETS.map(function(p){
+        return '<button data-bpreset="'+p.id+'"'+(pr === p ? ' class="on"' : '')+' title="'+esc(p.name)+'"><i style="background:'+esc(presetSwatch(p))+'"></i>'+esc(p.name)+'</button>';
+      }).join('')+'</div>'+
+      (pr ? '<div class="hint">그라데이션 스타일은 색이 정해져 있습니다. <b>단색</b>을 누르면 배경·글자색을 고를 수 있습니다. '+
+            '아임웹에서 그라데이션이 지워지면 '+pr.fb+' 단색으로 남고, 사이트 공통 코드를 새로 넣으면 다시 보입니다.</div>' : ''));
+    if (!pr){
+      h += '<div class="g2">'+fld('배경색', colorPair('bg', b.bg, d.brand))+
+           fld('글자색', colorPair('fg', b.fg, '#FFFFFF'))+'</div>';
+    }
     h += fld('너비', seg('full', b.full, [[false,'글자에 맞춤'],[true,'본문 폭 꽉 채우기']]));
+  }
+  if (b.type === 'banner'){
+    const v = bannerVariant(b);
+    const r = bannerRecipe(b);
+    h += fld('유형', seg('variant', v, Object.keys(BANNER_VARIANTS).map(function(k){ return [k, BANNER_VARIANTS[k].label]; })));
+    h += '<div class="hint" style="margin:-4px 0 10px">'+Object.keys(BANNER_VARIANTS).map(function(k){
+      return (k === v ? '<b>' : '')+BANNER_VARIANTS[k].label+' — '+BANNER_VARIANTS[k].use+(k === v ? '</b>' : '');
+    }).join(' · ')+'</div>';
+    h += fld('색 레시피', '<div class="rcp">'+BANNER_RECIPES.map(function(x){
+      return '<button data-recipe="'+x.id+'"'+(!b.colors && b.recipe === x.id ? ' class="on"' : '')+' title="'+esc(x.tip)+'">'+
+        '<i style="background:'+esc(x.grad || x.bg)+'"></i>'+esc(x.name)+'</button>';
+    }).join('')+'</div>'+
+      '<div class="hint">'+(b.colors ? '<b>직접 고른 색</b>을 쓰고 있습니다. 레시피를 누르면 그 색으로 돌아갑니다.' :
+        esc((BANNER_R[b.recipe] || BANNER_RECIPES[0]).tip))+'</div>');
+    BANNER_VARIANTS[v].fields.filter(function(k){ return k !== 'btnText'; }).forEach(function(k){
+      h += fld(BANNER_FLABEL[k], txt(k, b[k], BANNER_VARIANTS[v].copy[k]));
+    });
+    h += '<div class="g2">'+fld('버튼 문구', txt('btnText', b.btnText, '비우면 버튼 없이 나옵니다'))+
+         fld('누르면', seg('blank', b.blank !== false, [[true,'새 탭'],[false,'지금 탭']]))+'</div>';
+    h += linkField('버튼 링크', 'href', b.href, 'sweetspot.co.kr/contact2', '주소를 넣으면 아래에 실제 링크가 보입니다');
+    h += '<div class="g2">'+fld('버튼 스타일', '<select data-k="btnStyle">'+
+           '<option value="recipe"'+(b.btnStyle === 'recipe' || !BTN_P[b.btnStyle] ? ' selected' : '')+'>레시피에 맞춘 버튼</option>'+
+           BTN_PRESETS.map(function(p){ return '<option value="'+p.id+'"'+(b.btnStyle === p.id ? ' selected' : '')+'>'+esc(p.name)+'</option>'; }).join('')+
+         '</select>')+
+         fld('버튼 모양', seg('shape', b.shape || 'auto', [['auto','자동'],['round','라운드'],['pill','캡슐']]))+'</div>';
+    const cc = b.colors || null;
+    const cv = function(k){ return cc ? cc[k] : (k === 'btnBg' || k === 'btnFg' ? (bannerButtonPreset(b, r)[k === 'btnBg' ? 'fb' : 'fg']) : r[k]); };
+    h += '<details class="more"'+(cc ? ' open' : '')+'><summary>색 직접 바꾸기</summary>'+
+      '<div class="g2">'+
+        fld('배경', colorPair('c_bg', cv('bg'), r.bg))+
+        fld('그라데이션 끝', colorPair('c_grad2', cc ? cc.grad2 : ((r.grad && (r.grad.match(/#[0-9a-f]{6}\b/ig) || []).pop()) || mixHex(r.bg, '#FFFFFF', 0.25)), r.bg))+
+        fld('윗줄 글', colorPair('c_eyebrow', cv('eyebrow'), r.eyebrow))+
+        fld('큰 글', colorPair('c_title', cv('title'), r.title))+
+        fld('강조 글', colorPair('c_accent', cv('accent'), r.accent))+
+        fld('설명 글', colorPair('c_desc', cv('desc'), r.desc))+
+        fld('버튼 배경', colorPair('c_btnBg', cv('btnBg'), '#000000'))+
+        fld('버튼 글', colorPair('c_btnFg', cv('btnFg'), '#FFFFFF'))+
+      '</div>'+
+      '<label style="display:flex;align-items:center;gap:7px;font-size:12px;margin-top:8px;cursor:pointer">'+
+        '<input type="checkbox" data-k="c_useGrad"'+((cc ? cc.useGrad : !!r.grad) ? ' checked' : '')+'> 배경을 그라데이션으로</label>'+
+      '<div class="hint">버튼 배경·글자색을 바꾸면 버튼은 단색이 됩니다. 직접 고른 그라데이션은 공통 코드에 없어서 아임웹에서는 배경색만 보일 수 있습니다.</div>'+
+      '</details>';
+    h += '<div class="hint" data-bnck style="margin-top:8px"></div>';
+    h += '<div class="hint">휴대폰처럼 좁은 화면에서는 버튼이 글 아래로 내려갑니다. 아임웹에서 그라데이션·휴대폰 글자 크기를 맞추려면 왼쪽 <b>사이트 공통 코드</b>를 새로 넣어 주세요.</div>';
   }
   if (b.type === 'youtube'){
     h += linkField('유튜브 주소', 'url', b.url, 'https://www.youtube.com/watch?v=...', 'watch · youtu.be · shorts 주소 모두 인식합니다');
@@ -1964,12 +2307,30 @@ function inspector(b){
   }
 
   el.innerHTML = h;
+  if (b.type === 'banner') bannerCkUpdate(el, b);
   el.addEventListener('input', function(e){
     const t = e.target;
     if (!t.dataset.k) return;
     if (t.dataset.color){
       const pair = el.querySelector('input[type=text][data-k="'+t.dataset.k+'"]');
       if (pair) pair.value = t.value;
+    }
+    /* 배너 색 직접 바꾸기 — 처음 바꿀 때 레시피 색을 옮겨 담고 그 위에 고칩니다 */
+    if (b.type === 'banner' && /^c_/.test(t.dataset.k)){
+      const key = t.dataset.k.slice(2);
+      const c = bannerColorsInit(b);
+      if (key === 'useGrad') c.useGrad = !!t.checked;
+      else {
+        if (!isHex6(t.value)) return;                 /* 직접 치는 중에는 여섯 자리가 될 때까지 기다립니다 */
+        c[key] = t.value.toUpperCase();
+        if (t.type === 'text'){ const sw = el.querySelector('input[type=color][data-k="'+t.dataset.k+'"]'); if (sw) sw.value = t.value; }
+        if (key === 'grad2') c.useGrad = true;
+        if (key === 'btnBg' || key === 'btnFg') c.btnPreset = '';
+      }
+      if (key === 'grad2' || key === 'useGrad'){ const cb = el.querySelector('input[data-k="c_useGrad"]'); if (cb) cb.checked = c.useGrad; }
+      $$('[data-recipe]', el).forEach(function(x){ x.classList.toggle('on', false); });
+      refreshObj(b); bannerCkUpdate(el, b); scheduleSave();
+      return;
     }
     if (t.dataset.num){
       /* 타이핑 중에는 값을 고쳐 쓰지 않고, 출력할 때 spaceH 가 범위를 잡습니다 */
@@ -1987,6 +2348,7 @@ function inspector(b){
       if (ob) ob.disabled = !url;
     }
     refreshObj(b); scheduleSave();
+    if (b.type === 'banner' && t.dataset.k === 'btnStyle') bannerCkUpdate(el, b);
   });
   /* 주소를 다 넣고 칸을 벗어나면, 대체 텍스트가 비어 있을 때 AI 가 씁니다 */
   el.addEventListener('change', function(e){
@@ -2004,12 +2366,31 @@ function inspector(b){
       window.open(url, '_blank', 'noopener,noreferrer');
       return;
     }
+    /* 배너 색 레시피 */
+    const rp = e.target.closest('[data-recipe]');
+    if (rp && b.type === 'banner'){
+      b.recipe = rp.dataset.recipe; b.colors = null; b.btnStyle = 'recipe';
+      refreshObj(b); refreshInspector(b); scheduleSave(); return;
+    }
+    /* 버튼 그라데이션 스타일 */
+    const bp = e.target.closest('[data-bpreset]');
+    if (bp && b.type === 'button'){
+      /* 그라데이션 스타일은 캡슐 모양에 맞춰 만들어서, 단색에서 처음 고를 때 기본 라운드면 캡슐로 바꿉니다 */
+      if (bp.dataset.bpreset && !b.preset && (b.shape || 'round') === 'round') b.shape = 'pill';
+      b.preset = bp.dataset.bpreset || '';
+      refreshObj(b); refreshInspector(b); scheduleSave(); return;
+    }
     const sg = e.target.closest('.seg');
     if (sg && e.target.tagName === 'BUTTON'){
       let v = e.target.dataset.v;
       if (v === 'true') v = true; else if (v === 'false') v = false;
       else if (/^\d+$/.test(v)) v = parseInt(v,10);
       b[sg.dataset.seg] = v;
+      if (sg.dataset.seg === 'variant' && b.type === 'banner'){
+        /* 유형마다 칸이 달라 설정창을 다시 만들고, 새로 생긴 빈 칸은 예시 문구로 채웁니다 */
+        bannerFillExamples(b);
+        refreshObj(b); refreshInspector(b); scheduleSave(); return;
+      }
       if (sg.dataset.seg === 'mode'){
         /* 방식이 바뀌면 보여줄 항목 자체가 달라지므로 설정창만 다시 만듭니다 */
         refreshObj(b); refreshInspector(b);
@@ -2598,19 +2979,21 @@ const MENU_ITEMS = [
   {g:'묶음', t:'toggle', hl:'h2', label:'토글 제목 2', hint:'대제목 크기로 접었다 펼치기'},
   {g:'묶음', t:'toggle', hl:'h3', label:'토글 제목 3', hint:'중제목 크기로 접었다 펼치기'},
   {g:'묶음', t:'toggle', hl:'h4', label:'토글 제목 4', hint:'소제목 크기로 접었다 펼치기'},
-  {g:'삽입', t:'image'}, {g:'삽입', t:'table'}, {g:'삽입', t:'button'}, {g:'삽입', t:'hr'},
+  {g:'삽입', t:'image'}, {g:'삽입', t:'table'}, {g:'삽입', t:'button'}, {g:'삽입', t:'banner'}, {g:'삽입', t:'hr'},
   {g:'삽입', t:'space'}, {g:'삽입', t:'youtube'},
   {g:'배치', t:'columns', n:2, label:'2열'}, {g:'배치', t:'columns', n:3, label:'3열'}
 ];
 const M_HINT = {p:'일반 문단', h2:'대제목', h3:'중제목', h4:'소제목', ul:'점 목록', ol:'번호 목록',
   quote:'인용문', callout:'이모지 + 강조 박스', toggle:'접었다 펼치는 블록',
-  image:'이미지 주소 또는 자리표시자', button:'링크 걸린 CTA 버튼', hr:'가로 구분선',
+  image:'이미지 주소 또는 자리표시자', button:'링크 걸린 CTA 버튼 — 그라데이션 스타일', hr:'가로 구분선',
+  banner:'CTA 배너 — 유형 5가지 · 색 레시피 10개',
   space:'문단 사이를 띄우는 빈 공간', youtube:'영상 삽입',
   columns:'좌우로 나란히 — 좁은 화면에서는 세로로 쌓입니다', table:'칸으로 정리하는 표 — 제목 행·색·정렬'};
 const M_KW = {p:'본문 텍스트 글 p', h2:'제목 h2 대제목', h3:'제목 h3 중제목', h4:'제목 h4 소제목',
   ul:'불릿 목록 리스트 점 bullet', ol:'번호 목록 순서 리스트 number', quote:'인용 인용문 따옴표 quote',
   callout:'콜아웃 박스 강조 요약 callout', toggle:'토글 접기 펼치기 아코디언 toggle',
-  image:'이미지 사진 그림 img image', button:'버튼 cta 링크 button', hr:'구분선 선 divider hr',
+  image:'이미지 사진 그림 img image', button:'버튼 cta 링크 button 그라데이션', hr:'구분선 선 divider hr',
+  banner:'배너 banner cta 프로모션 할인 이벤트 구독 상담 문의 광고 띠배너',
   space:'여백 공백 간격 빈칸 띄우기 space spacer blank margin',
   youtube:'유튜브 영상 동영상 video youtube embed',
   columns:'열 나누기 단 컬럼 column 2열 3열 나란히 가로 분할',
@@ -3233,6 +3616,16 @@ function blockPlainText(b){
     case 'space':  return '';
     case 'image':  return strip(b.caption) || (b.alt ? '['+strip(b.alt)+']' : '');
     case 'button': return b.text ? b.text + (b.href ? ' ('+b.href+')' : '') : '';
+    case 'banner': {
+      const f = BANNER_VARIANTS[bannerVariant(b)].fields;
+      return f.map(function(k){
+        const t = String(b[k] || '').trim();
+        if (!t) return '';
+        if (k === 'btnText') return t + (b.href ? ' ('+b.href+')' : '');
+        if (k === 'num') return t + (b.numLabel ? ' ' + String(b.numLabel).trim() : '');
+        return k === 'numLabel' ? '' : t;
+      }).filter(Boolean).join('\n');
+    }
     case 'youtube':return b.url || '';
   }
   return '';
@@ -5075,6 +5468,15 @@ function openHtmlModal(ext){
     '처음 한 번만 넣으면 되고, 다른 사이트·게시판에 올리는 글이라면 그곳에도 한 번 넣어주세요.</div>';
   if (nToggle && ext) warn += '<div class="warnbox"><b>토글 '+nToggle+'개</b>가 들어 있습니다. 붙이는 곳에 <b>사이트 공통 코드</b>(디자인 설정 → 모바일 대응)를 넣을 수 없으면 '+
     '토글이 <b>펼친 채로</b> 보입니다. 내용은 모두 보이지만 접고 펴지는 않습니다.</div>';
+  /* 그라데이션 버튼·배너 — 아임웹은 발행할 때 그라데이션을 지울 수 있어 공통 코드가 다시 입힙니다 */
+  const nGrad = flatBlocks().filter(function(b){
+    if (b.type === 'button') return !!(b.preset && BTN_P[b.preset]);
+    if (b.type !== 'banner') return false;
+    const r = bannerRecipe(b), p = bannerButtonPreset(b, r);
+    return !!(r.grad || p.img || p.ring);
+  }).length;
+  if (nGrad && !ext) warn += '<div class="okbox"><b>그라데이션 버튼·배너 '+nGrad+'개</b>가 들어 있습니다. 아임웹은 발행할 때 그라데이션을 지울 수 있어서, '+
+    '<b>사이트 공통 코드</b>가 다시 입힙니다. 2026년 12월 2일 이후 공통 코드를 새로 넣지 않았다면 한 번 새로 넣어 주세요. 안 넣어도 단색으로 깔끔하게 보입니다.</div>';
   const top = ext
     ? '<div class="okbox">맨 끝에 <b>저작권 안내</b>(© Sweetspot. All rights reserved. + 무단 복제 금지 문구)가 붙어 있습니다. '+
       '아임웹 블로그에는 게시판이 따로 붙이니 <b>HTML 복사</b>를 쓰세요.</div>'
@@ -5188,6 +5590,33 @@ function nvCallout(b){
   const box = 'padding:16px 20px;' + (bg ? 'background-color:' + bg + ';border:1px solid ' + bg + ';' : 'border:1px solid #E5E5E5;');
   return '<table style="width:100%;border-collapse:collapse;"><tr><td style="' + box + '">' + inner + '</td></tr></table>';
 }
+/* 배너 — 네이버는 그라데이션·칸 배치를 못 받으므로 배경색 있는 1칸 표에 글을 차례로 넣습니다(콜아웃과 같은 방식).
+   글자 크기는 네이버 글자 크기 목록(13·15·19·24·34px)에 맞춥니다. 버튼은 강조색 굵은 링크. */
+function nvBanner(b){
+  const v = bannerVariant(b), r = bannerRecipe(b), f = BANNER_VARIANTS[v].fields;
+  const val = function(k){ return f.indexOf(k) >= 0 ? String(b[k] == null ? '' : b[k]).trim() : ''; };
+  const al = v === 'center' ? ' style="text-align:center;"' : '';
+  const line = function(t, px, color, bold){
+    return t ? '<p' + al + '><span style="font-size:' + px + 'px;color:' + color + ';">' + (bold ? '<b>' : '') + esc(t) + (bold ? '</b>' : '') + '</span></p>' : '';
+  };
+  const big = v === 'card' ? 19 : 24;
+  let inner = '';
+  if (val('chips')) inner += line(val('chips').split(',').map(function(s){ return s.trim(); }).filter(Boolean).join('  '), 13, r.accent, true);
+  if (val('num')) inner += line(val('num') + (val('numLabel') ? '  ' + val('numLabel') : ''), 34, r.accent, true);
+  inner += line(val('eyebrow'), 13, v === 'card' ? r.line : r.eyebrow, true);
+  inner += line(val('head'), big, r.title, true);
+  inner += line(val('accent'), big, r.accent, true);
+  inner += line(val('desc'), 15, r.desc, false);
+  const bt = val('btnText');
+  if (bt){
+    const href = normHref(b.href);
+    const t = '<span style="font-size:16px;color:' + r.accent + ';"><b>' + esc(bt) + '</b></span>';
+    inner += '<p' + al + '><br></p><p' + al + '>' + (href ? '<a href="' + esc(href) + '" target="_blank">' + t + '</a>' : t) + '</p>';
+  }
+  if (!inner) return '';
+  return '<table style="width:100%;border-collapse:collapse;"><tr><td style="padding:24px 28px;background-color:' + r.bg +
+    ';border:1px solid ' + r.bg + ';">' + inner + '</td></tr></table>';
+}
 function nvTable(b){
   tblFix(b);
   if (!b.rows.some(function(row){ return row.some(function(c){ return !isBlank(c.h); }); })) return '';
@@ -5235,6 +5664,7 @@ function nvBlock(b){
       return id ? '<iframe width="560" height="315" src="https://www.youtube.com/embed/' + id + '" frameborder="0" allowfullscreen></iframe>' : '';
     }
     case 'table': return nvTable(b);
+    case 'banner': return nvBanner(b);
     case 'columns': case 'col': return nvBlocks(kids);
     default: return kids.length ? nvBlocks(kids) : '';
   }
@@ -5316,6 +5746,8 @@ $('#bNaver').addEventListener('click', function(){
     const notes = [];
     if (nToggle) notes.push('토글 ' + nToggle + '개는 네이버에 접기 기능이 없어 <b>펼친 채로</b> 들어갑니다.');
     if (nested) notes.push('들여쓴 목록은 네이버에서 <b>들여쓰기가 풀립니다</b>. 필요하면 네이버에서 다시 들여써 주세요.');
+    const nBanner = all.filter(function(b){ return b.type === 'banner'; }).length;
+    if (nBanner) notes.push('배너 ' + nBanner + '개는 <b>배경색 있는 1칸 표</b>로 들어갑니다. 그라데이션과 버튼 모양은 빠지고 버튼은 굵은 링크가 됩니다.');
     openModal({
       title: '네이버 블로그에 붙여넣기',
       body: msg +
@@ -5540,7 +5972,7 @@ function updateChecks(){
   const ph = imgs.filter(function(b){ return b.mode==='placeholder'; }).length;
   rows.push(mk(ph===0, '이미지 자리표시자', ph?ph+'개 남음 — 붙여넣은 뒤 교체 필요':'없음'));
 
-  const btns = flatBlocks().filter(function(b){ return b.type==='button'; });
+  const btns = flatBlocks().filter(function(b){ return b.type==='button' || (b.type==='banner' && String(b.btnText||'').trim()); });
   if (btns.length){
     const nolink = btns.filter(function(b){ return !b.href; }).length;
     rows.push(mk(nolink===0, '버튼 링크', nolink?nolink+'개에 링크가 없습니다':btns.length+'개 모두 연결됨'));
@@ -5632,9 +6064,82 @@ function impButton(a, wrap){
   const fs = mf ? parseInt(mf[1],10) : 16;
   b.size = fs >= 18 ? 'lg' : (fs <= 15 ? 'sm' : 'md');
   b.full = /width\s*:\s*100%/i.test(st);
+  /* 그라데이션 스타일 버튼 — 대신 나올 단색 값으로 알아봅니다. 무지개 테두리는 글자 크기가 안쪽 span 에 있습니다 */
+  const pr = BTN_PRESETS.find(function(p){ return b.bg && p.fb.toLowerCase() === b.bg.toLowerCase(); });
+  if (pr){
+    b.preset = pr.id; b.bg = null; b.fg = '#FFFFFF';
+    const sp = a.querySelector('span');
+    const sf = sp ? (sp.getAttribute('style') || '').match(/font-size\s*:\s*(\d+)/i) : null;
+    if (sf){ const n = parseInt(sf[1], 10); b.size = n >= 18 ? 'lg' : (n <= 15 ? 'sm' : 'md'); }
+  }
   if (wrap){
     const ma = (wrap.getAttribute('style')||'').match(/text-align\s*:\s*(left|center|right)/i);
     b.align = ma ? ma[1].toLowerCase() : 'center';
+  }
+  return b;
+}
+/* 배너 — 편집기 배너는 배경색 + border-radius:16px + font-size:0(칸 사이 빈칸 없애기) 상자입니다.
+   발행본에서 font-size:0 이 빠져도 inline-block·min-width 칸으로 알아봅니다. */
+function isBannerBox(el, st){
+  if (!/background-color/i.test(st) || !/border-radius\s*:\s*16px/i.test(st)) return false;
+  if (/(?:^|;)\s*font-size\s*:\s*0(?:px)?\s*(?:;|$)/i.test(st)) return true;
+  return Array.from(el.children).some(function(c){
+    const cs = c.getAttribute('style') || '';
+    return c.tagName === 'DIV' && /inline-block/i.test(cs) && /min-width/i.test(cs);
+  });
+}
+function impBanner(el, st){
+  const b = newBlock('banner');
+  Object.keys(BANNER_FLABEL).forEach(function(k){ b[k] = ''; });
+  const colorOf = function(s){ const m = String(s || '').match(/(?:^|;)\s*color\s*:\s*([^;]+)/i); return m ? toHex(m[1]) : ''; };
+  const bg = toHex((st.match(/background-color\s*:\s*([^;]+)/i) || [])[1] || '') || '#0059BC';
+  const center = /text-align\s*:\s*center/i.test(st);
+  const card = /border-left\s*:/i.test(st);
+  const cols = {};
+  let heads = 0;
+  Array.from(el.querySelectorAll('p')).forEach(function(p){
+    if (p.closest('a')) return;
+    const ps = p.getAttribute('style') || '';
+    const chipEls = Array.from(p.children).filter(function(s){ return s.tagName === 'SPAN' && /border-radius\s*:\s*999px/i.test(s.getAttribute('style') || ''); });
+    if (chipEls.length){ b.chips = chipEls.map(function(s){ return s.textContent.trim(); }).join(', '); return; }
+    const t = (p.textContent || '').trim();
+    if (!t) return;
+    const fs = parseInt((ps.match(/font-size\s*:\s*(\d+)/i) || [])[1] || '0', 10);
+    const c = colorOf(ps);
+    if (fs >= 40){ b.num = t; cols.accent = cols.accent || c; }
+    else if (fs >= 20){ if (!heads){ b.head = t; cols.title = c; } else { b.accent = t; cols.accent = c; } heads++; }
+    else if (fs === 14){ b.eyebrow = t; cols.eyebrow = c; }
+    else if (fs === 13){ b.numLabel = t; }
+    else { b.desc = t; cols.desc = c; }
+  });
+  b.variant = b.chips ? 'chips' : (b.num ? 'number' : (center ? 'center' : (card ? 'card' : 'promo')));
+  const a = el.querySelector('a');
+  let pr = null, abg = '', afg = '';
+  if (a){
+    b.btnText = (a.textContent || '').trim();
+    b.href = a.getAttribute('href') || '';
+    b.blank = (a.getAttribute('target') || '').toLowerCase() !== '_self';
+    const as = a.getAttribute('style') || '';
+    abg = toHex((as.match(/background-color\s*:\s*([^;]+)/i) || [])[1] || '');
+    const sp = a.querySelector('span');
+    afg = colorOf(as) || (sp ? colorOf(sp.getAttribute('style')) : '');
+    pr = BTN_PRESETS.find(function(p){ return abg && p.fb.toLowerCase() === abg.toLowerCase(); }) || null;
+    const rad = parseFloat((as.match(/border-radius\s*:\s*([\d.]+)/i) || [])[1] || '10');
+    b.shape = pr ? (rad >= 100 ? 'auto' : 'round') : (rad >= 100 ? 'pill' : 'auto');
+  }
+  const rc = BANNER_RECIPES.find(function(r){ return r.bg.toLowerCase() === bg.toLowerCase(); });
+  if (rc){
+    b.recipe = rc.id;
+    const recipeBtn = rc.btn ? BTN_P[rc.btn].fb : rc.btnBg;
+    if (pr && pr.id !== rc.btn) b.btnStyle = pr.id;
+    else if (!pr && abg && recipeBtn && abg.toLowerCase() !== recipeBtn.toLowerCase()){
+      const c = bannerColorsInit(b); c.btnBg = abg; if (afg) c.btnFg = afg; c.btnPreset = '';
+    }
+  } else {
+    b.colors = {bg:bg, useGrad:false, grad2:mixHex(bg, '#FFFFFF', 0.25),
+      eyebrow: cols.eyebrow || '#DCE8F7', title: cols.title || '#FFFFFF', accent: cols.accent || cols.title || '#FFFFFF',
+      desc: cols.desc || cols.eyebrow || '#FFFFFF', btnBg: pr ? pr.fb : (abg || '#FFFFFF'), btnFg: pr ? pr.fg : (afg || '#111111'),
+      btnPreset: pr ? pr.id : ''};
   }
   return b;
 }
@@ -5864,6 +6369,8 @@ function impNode(el, out){
       cb.cols = cb.children.length;
       if (cb.children.length >= 2){ out.push(cb); return; }
     }
+    /* 배너 — 배경색 상자라 콜아웃 판정보다 먼저 봅니다 */
+    if (isBannerBox(el, st)){ out.push(impBanner(el, st)); return; }
     /* 영상 틀 — 글이 없고 영상만 든 상자. 글이 섞여 있으면 아임웹이 감싼 큰 상자이니 안으로 들어갑니다
        (그러지 않으면 앞뒤 문단까지 영상 하나로 뭉개집니다). */
     if (!txt && el.querySelectorAll('iframe,embed,object,[data-src]').length <= 1){
