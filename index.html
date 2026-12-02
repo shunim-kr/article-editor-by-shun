@@ -364,6 +364,24 @@ body.col-resizing .bd{pointer-events:none}
 .mdl dl.sum dt{flex:0 0 88px;color:var(--sub)}
 .mdl dl.sum dd{margin:0;font-weight:600}
 .mdl ol.steps b{color:var(--ink)}
+/* 네이버 복사 — 링크 UTM 상자 */
+.mdl .utm{margin:0 0 14px;padding:12px 14px;background:#f7f9fb;border:1px solid var(--line2);border-radius:9px;font-size:12.5px;line-height:1.6}
+.mdl .utm .uh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mdl .utm .uh label{display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;margin-right:auto}
+.mdl .utm select{padding:5px 8px;border:1px solid var(--line);border-radius:7px;font-size:12.5px;background:#fff}
+.mdl .utm .ub{margin-top:10px}
+.mdl .utm .ub[hidden]{display:none}
+.mdl .utm .ur{display:grid;grid-template-columns:100px minmax(0,1fr);gap:6px 10px;align-items:center;margin-bottom:8px}
+.mdl .utm .ur > span{color:var(--sub)}
+.mdl .utm input[type=text]{padding:6px 9px;font-size:12.5px;border-radius:7px;background:#fff}
+.mdl .utm table{width:100%;border-collapse:collapse;table-layout:fixed}
+.mdl .utm th,.mdl .utm td{padding:5px 6px;border-top:1px solid var(--line2);text-align:left;vertical-align:middle;font-size:12px}
+.mdl .utm th{color:var(--sub);font-weight:600}
+.mdl .utm td.lk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdl .utm td input[type=text]{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.mdl .utm .st{margin-top:8px;color:var(--sub)}
+.mdl .utm .st.ok{color:#14532d}
+.mdl .utm .st.warn{color:#9a3412;font-weight:600}
 </style>
 </head>
 <body>
@@ -380,7 +398,7 @@ body.col-resizing .bd{pointer-events:none}
     <button class="btn" id="bNew">새로 쓰기</button>
     <button class="btn" id="bImport">불러오기</button>
     <button class="btn" id="bExportJson">저장</button>
-    <button class="btn" id="bNaver" title="네이버 블로그 글쓰기에 ⌘V 로 붙여넣을 수 있게 서식째 복사합니다. 끝에 저작권 안내가 붙습니다">네이버 복사</button>
+    <button class="btn" id="bNaver" title="네이버 블로그 글쓰기에 ⌘V 로 붙여넣을 수 있게 서식째 복사합니다. 끝에 저작권 안내가 붙고, 우리 사이트 링크에는 UTM이 붙습니다">네이버 복사</button>
     <button class="btn" id="bHtmlExt" title="아임웹이 아닌 곳에 붙일 HTML을 복사합니다. 끝에 저작권 안내가 붙습니다">외부용 HTML</button>
     <button class="btn pri" id="bHtml" title="아임웹 블로그에 붙일 HTML을 복사합니다. 저작권 안내는 게시판이 붙입니다">HTML 복사</button>
   </div>
@@ -554,7 +572,7 @@ body.col-resizing .bd{pointer-events:none}
             <b style="color:var(--ink)">HTML 되가져오기</b><br>
             다른 곳에 붙인 뒤 손본 글을 다시 편집기로 가져오려면 사이드바의 <code>HTML 불러오기</code>. 그곳의 HTML(아임웹은 코드보기 내용)을 붙여넣으면 블록으로 되돌아옵니다.<br><br>
             <b style="color:var(--ink)">외부 채널에 붙이기</b><br>
-            아임웹이 아닌 곳에 붙일 때는 상단 <code>외부용 HTML</code>. 끝에 <b>저작권 안내</b>(© Sweetspot. All rights reserved.)가 붙어 복사됩니다. <code>네이버 복사</code>에도 같은 안내가 붙습니다. 아임웹 블로그는 게시판이 따로 붙이니 <code>HTML 복사</code>를 씁니다. 이 HTML을 다시 불러오면 저작권 안내는 빼고 가져옵니다.<br><br>
+            아임웹이 아닌 곳에 붙일 때는 상단 <code>외부용 HTML</code>. 끝에 <b>저작권 안내</b>(© Sweetspot. All rights reserved.)가 붙어 복사됩니다. <code>네이버 복사</code>에도 같은 안내가 붙고, 스위트스팟·팝가로 가는 링크에는 UTM 세팅 시트 규칙대로 <b>UTM이 자동으로</b> 붙습니다(창에 홈페이지 글 주소를 한 번 넣으면 됩니다. 시트에 붙일 행도 같은 창에서 복사). 아임웹 블로그는 게시판이 따로 붙이니 <code>HTML 복사</code>를 씁니다. 이 HTML을 다시 불러오면 저작권 안내는 빼고 가져옵니다.<br><br>
             <b style="color:var(--ink)">웹으로 공유</b><br>
             사이드바 <code>웹페이지로 저장</code> → 제목·여백을 갖춘 한 장짜리 웹페이지가 나옵니다. 블로그에 올리기 전 검토용으로 보내거나, 블로그에 안 맞는 글을 링크로 공유할 때 씁니다.<br><br>
             <b style="color:var(--ink)">원고 관리</b><br>
@@ -5728,19 +5746,175 @@ function nvCopy(html, text){
   return Promise.resolve(false);
 }
 
+/* ==================================================================
+   외부 플랫폼 링크 UTM — 우리 사이트(스위트스팟·팝가)로 가는 링크에만 붙입니다. 다른 사이트 링크는 그대로 둡니다.
+   규칙은 회사 'UTM 세팅' 시트 기준: 모두 소문자·숫자·밑줄만.
+     utm_source  = blog(네이버 블로그) · brunch(브런치)
+     utm_medium  = owned
+     utm_campaign= lead_<홈페이지 글 번호>
+     utm_content = <채널>_<글 번호>_<랜딩>   예) naverblog_170072895_popupestimate
+   같은 랜딩으로 가는 링크는 같은 utm_content 를 씁니다(시트 한 줄 = 랜딩 하나).
+   설정은 원고(state.meta.utm)에 같이 저장됩니다. 시트에 붙일 행(A~L열)도 만들어 줍니다.
+   ================================================================== */
+const UTM_CH = {
+  naver:  {label:'네이버 블로그', source:'blog',   pre:'naverblog'},
+  brunch: {label:'브런치',       source:'brunch', pre:'brunch'}
+};
+const UTM_HOST = /(^|\.)(sweetspot\.co\.kr|popga\.co\.kr)$|^sweetspotservice\.imweb\.me$/i;
+/* 시트에 이미 쓰던 랜딩 이름 */
+const UTM_LAND = {popup_stage:'stage', popup_estimate:'popupestimate', budget_download:'budgetdownload',
+  contents_blog:'blog', contents_newsletter:'newsletter'};
+function utmCfg(){
+  const m = state.meta;
+  if (!m.utm || typeof m.utm !== 'object') m.utm = {};
+  const u = m.utm;
+  if (typeof u.on !== 'boolean') u.on = true;
+  if (!UTM_CH[u.ch]) u.ch = 'naver';
+  if (typeof u.home !== 'string') u.home = '';
+  if (typeof u.campaign !== 'string') u.campaign = '';
+  if (!u.content || typeof u.content !== 'object') u.content = {};
+  return u;
+}
+function utmSlug(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, ''); }
+/* 홈페이지 글 주소(…?idx=176186032…) 또는 글 번호만 넣어도 번호를 꺼냅니다 */
+function utmIdx(s){
+  s = String(s || '').trim();
+  const m = /[?&]idx=(\d{5,})/.exec(s) || /^(\d{5,})$/.exec(s);
+  return m ? m[1] : '';
+}
+function utmOwn(href){
+  try {
+    const x = new URL(href);
+    return /^https?:$/.test(x.protocol) && UTM_HOST.test(x.hostname) && !/[?&]utm_/i.test(x.search);
+  } catch(e){ return false; }
+}
+function utmLand(href){
+  const x = new URL(href);
+  const idx = x.searchParams.get('idx');
+  if (idx && /^\d+$/.test(idx)) return idx;
+  const seg = (x.pathname.split('/').filter(Boolean).pop() || '').toLowerCase();
+  const pop = /popga/i.test(x.hostname);
+  if (!seg) return pop ? 'popga' : 'home';
+  const s = UTM_LAND[seg] || seg.replace(/^(leadmagnet|contents)_/, '').replace(/[^a-z0-9]/g, '');
+  return pop ? 'popga' + s : s;
+}
+function utmParams(u){
+  const ch = UTM_CH[u.ch], idx = utmIdx(u.home);
+  return {source:ch.source, medium:'owned', campaign: utmSlug(u.campaign) || (idx ? 'lead_' + idx : ''), pre:ch.pre, idx:idx};
+}
+function utmAuto(p, href){ return [p.pre, p.idx, utmLand(href)].filter(Boolean).join('_'); }
+function utmUrl(href, q){
+  const h = href.indexOf('#');
+  const base = h >= 0 ? href.slice(0, h) : href, hash = h >= 0 ? href.slice(h) : '';
+  const join = base.indexOf('?') < 0 ? '?' : (/[?&]$/.test(base) ? '' : '&');
+  return base + join + 'utm_source=' + q.source + '&utm_medium=' + q.medium +
+    '&utm_campaign=' + q.campaign + '&utm_content=' + q.content + hash;
+}
+function unesc(s){ const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
+/* 글자만 복사합니다(시트에 붙일 때 서식 없이 칸별로 나뉘게) */
+function plainCopy(text){
+  let ok = false;
+  const h = function(e){ e.stopImmediatePropagation(); e.preventDefault(); e.clipboardData.setData('text/plain', text); ok = true; };
+  window.addEventListener('copy', h, true);
+  try { document.execCommand('copy'); } catch(err){}
+  window.removeEventListener('copy', h, true);
+  if (ok) return Promise.resolve(true);
+  return navigator.clipboard && navigator.clipboard.writeText
+    ? navigator.clipboard.writeText(text).then(function(){ return true; }, function(){ return false; })
+    : Promise.resolve(false);
+}
+/* 네이버용 HTML 의 링크를 모으고, 준비가 됐으면(체크 켬 + 캠페인 있음) UTM 을 붙인 HTML 을 돌려줍니다 */
+function nvUtm(html){
+  const u = utmCfg(), p = utmParams(u);
+  const links = [], by = {};
+  const RE = /<a href="([^"]*)"/g;
+  const key = function(href){ return href.split('#')[0]; };   /* 같은 페이지의 #위치 링크는 한 랜딩으로 묶습니다 */
+  const q = function(l){ return {source:p.source, medium:p.medium, campaign:p.campaign, content:l.content}; };
+  html.replace(RE, function(m, h){
+    const href = unesc(h);
+    if (!utmOwn(href)) return m;
+    const k = key(href);
+    if (!by[k]){
+      by[k] = {href:k, n:0, content: utmSlug(u.content[k]) || utmAuto(p, k)};
+      links.push(by[k]);
+    }
+    by[k].n++;
+    return m;
+  });
+  links.forEach(function(l){ l.url = utmUrl(l.href, q(l)); });
+  const ready = u.on && !!p.campaign && links.length > 0;
+  const out = !ready ? html : html.replace(RE, function(m, h){
+    const href = unesc(h), l = utmOwn(href) ? by[key(href)] : null;
+    return l ? '<a href="' + esc(utmUrl(href, q(l))) + '"' : m;
+  });
+  return {html:out, text:nvPlain(out), links:links, p:p, u:u, ready:ready};
+}
+/* 시트 'UTM빌더' 탭의 A~L열 순서: 월 · 주 · 생성 일자 · 랜딩 · source · medium · campaign · content · utm_id · 소구점/키워드 · UTM 함수 · 최종 UTM 링크 */
+function utmWeek(d){
+  const off = (new Date(d.getFullYear(), d.getMonth(), 1).getDay() + 6) % 7;   /* 월요일 시작, 1일이 든 주가 W1 */
+  return Math.floor((d.getDate() - 1 + off) / 7) + 1;
+}
+function utmRows(r){
+  const d = new Date(), mm = String(d.getMonth() + 1).padStart(2, '0');
+  const title = String(state.meta.title || '').replace(/\s+/g, ' ').trim();
+  return r.links.map(function(l){
+    return [mm + '월', 'M' + mm + ' W' + utmWeek(d), d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate(),
+      l.href, r.p.source, r.p.medium, r.p.campaign, l.content, '', title, l.url, l.url].join('\t');
+  }).join('\n');
+}
+function utmBoxHtml(r){
+  const u = r.u;
+  return '<div class="utm">' +
+    '<div class="uh"><label><input type="checkbox" id="utmOn"' + (u.on ? ' checked' : '') + '> 우리 사이트 링크에 UTM 붙이기</label>' +
+    '<select id="utmCh" title="올릴 곳">' + Object.keys(UTM_CH).map(function(k){
+      return '<option value="' + k + '"' + (u.ch === k ? ' selected' : '') + '>' + UTM_CH[k].label + '</option>'; }).join('') + '</select></div>' +
+    '<div class="ub" id="utmBody"' + (u.on ? '' : ' hidden') + '>' +
+      '<div class="ur"><span>홈페이지 글 주소</span><input type="text" id="utmHome" placeholder="sweetspot.co.kr/contents_blog/?idx=…  (글 번호만 넣어도 됩니다)" value="' + esc(u.home) + '">' +
+      '<span>utm_campaign</span><input type="text" id="utmCamp" placeholder="비워 두면 lead_글번호" value="' + esc(u.campaign) + '"></div>' +
+      '<div id="utmList"></div></div>' +
+    '<div class="st" id="utmSt"></div></div>';
+}
+function utmListHtml(r){
+  if (!r.links.length) return '';
+  return '<table><colgroup><col><col style="width:46px"><col style="width:50%"></colgroup>' +
+    '<thead><tr><th>랜딩 주소</th><th>링크</th><th>utm_content</th></tr></thead><tbody>' +
+    r.links.map(function(l, i){
+      return '<tr><td class="lk" title="' + esc(l.href) + '">' + esc(l.href.replace(/^https?:\/\/(www\.)?/, '')) + '</td>' +
+        '<td>' + l.n + '개</td><td><input type="text" data-utmc="' + i + '" value="' + esc(l.content) + '"></td></tr>';
+    }).join('') + '</tbody></table>';
+}
+function utmStatus(r, dirty){
+  const n = r.links.reduce(function(s, l){ return s + l.n; }, 0);
+  let cls = '', t;
+  if (!r.u.on) t = 'UTM 없이 원래 주소 그대로 복사합니다.';
+  else if (!r.links.length) t = '스위트스팟·팝가로 가는 링크가 없어 UTM을 붙일 곳이 없습니다.';
+  else if (!r.p.campaign){ cls = 'warn'; t = '홈페이지 글 주소(또는 글 번호)를 넣어야 UTM이 붙습니다.'; }
+  else { cls = 'ok'; t = '링크 ' + n + '개(랜딩 ' + r.links.length + '곳)에 source=' + r.p.source + ' · medium=' + r.p.medium + ' · campaign=' + r.p.campaign + ' 을 붙입니다.'; }
+  if (dirty) t += ' <b>바뀐 내용은 [본문 복사]를 다시 눌러야 복사됩니다.</b>';
+  return {cls:cls, t:t};
+}
+
 $('#bNaver').addEventListener('click', function(){
-  const html = naverHtml();
-  if (!html){ toast('복사할 내용이 없습니다'); return; }
-  const text = nvPlain(html);
+  const base = naverHtml();
+  if (!base){ toast('복사할 내용이 없습니다'); return; }
+  let r = nvUtm(base), stale = false, paint = function(){};
+  /* UTM 을 붙여야 하는데 글 주소가 아직 없으면, 원래 주소로 먼저 복사하지 않고 주소를 받은 뒤 복사하게 합니다 */
+  const wait = r.u.on && r.links.length > 0 && !r.p.campaign;
   const all = flatBlocks();
   const imgs = all.filter(function(b){ return b.type === 'image' && b.mode === 'url' && b.url; }).length;
   const ph = all.filter(function(b){ return b.type === 'image' && !(b.mode === 'url' && b.url); }).length;
   const nToggle = all.filter(function(b){ return b.type === 'toggle'; }).length;
   const nested = all.some(function(b){ return (b.type === 'ul' || b.type === 'ol') && /<(ul|ol)\b/i.test(b.html || ''); });
-  nvCopy(html, text).then(function(ok){
-    let msg = ok
-      ? '<div class="okbox"><b>본문을 복사했습니다.</b> 네이버 글쓰기 본문에 바로 붙여넣으면 됩니다.</div>'
+  const okMsg = function(){
+    return '<div class="okbox"><b>본문을 복사했습니다' + (r.ready ? ' (링크 UTM 포함)' : '') + '.</b> 네이버 글쓰기 본문에 바로 붙여넣으면 됩니다.</div>';
+  };
+  (wait ? Promise.resolve(null) : nvCopy(r.html, r.text)).then(function(ok){
+    let msg = ok === null
+      ? '<div class="warnbox"><b>아직 복사하지 않았습니다.</b> 아래 상자에 <b>홈페이지 글 주소</b>를 넣고 <b>[본문 복사]</b>를 눌러 주세요. ' +
+        'UTM 없이 복사하려면 체크를 끄고 누르면 됩니다.</div>'
+      : ok ? okMsg()
       : '<div class="warnbox"><b>자동 복사가 막혔습니다.</b> 아래 <b>[본문 복사]</b>를 눌러 주세요.</div>';
+    msg = '<div id="nvTop">' + msg + '</div>' + utmBoxHtml(r);
     if (ph) msg += '<div class="warnbox"><b>사진 자리 ' + ph + '개</b>는 빨간 <b>[사진 자리: 파일명]</b> 글자로 들어갑니다. ' +
       '네이버에서 그 글자를 지우고 같은 자리에 사진을 올려 주세요.</div>';
     const notes = [];
@@ -5755,24 +5929,61 @@ $('#bNaver').addEventListener('click', function(){
         '<li>네이버 블로그 <b>글쓰기</b>를 열고 본문 첫 줄을 클릭합니다.</li>' +
         '<li><b>⌘V</b>로 붙여넣습니다. 사진·캡션·표·유튜브와 맨 끝 <b>저작권 안내</b>까지 함께 들어갑니다.</li>' +
         '<li>제목은 <b>[제목 복사]</b>를 눌러 네이버 제목 칸에 따로 붙여넣습니다.</li>' +
-        '<li>콜아웃은 색 있는 1칸 표로 들어갑니다. 훑어본 뒤 임시저장하세요.</li></ol>' +
+        '<li>콜아웃은 색 있는 1칸 표로 들어갑니다. 훑어본 뒤 임시저장하세요.</li>' +
+        '<li>UTM을 붙였다면 <b>[시트용 행 복사]</b>를 누르고, UTM 세팅 시트 맨 아래 빈 줄의 <b>A열</b>을 클릭해 붙여넣습니다(랜딩 하나에 한 줄).</li></ol>' +
         (notes.length ? '<p class="d">' + notes.join('<br>') + '</p>' : '') +
         '<p class="d" style="margin-top:10px">같은 글을 그대로 올리면 네이버가 비슷한 문서로 보고 검색에서 뒤로 미룰 수 있습니다. ' +
         '홈페이지에 먼저 발행하고, 도입부와 마무리는 네이버 독자에 맞게 조금 바꿔 주세요.</p>',
       note: '블록 ' + all.length + '개 · 사진 ' + imgs + '장' + (ph ? ' · 사진 자리 ' + ph + '개' : ''),
       buttons: [
         {label:'닫기'},
+        {label:'시트용 행 복사', close:false, act:function(){
+          if (!r.ready){ toast('UTM이 붙은 링크가 없습니다'); return false; }
+          plainCopy(utmRows(r)).then(function(ok2){
+            toast(ok2 ? '시트에 붙일 ' + r.links.length + '줄을 복사했습니다' : '복사하지 못했습니다');
+          });
+          return false;
+        }},
         {label:'제목 복사', close:false, act:function(){
           const t = (state.meta && state.meta.title) || '';
           if (!t){ toast('왼쪽 문서 정보에 제목이 없습니다'); return false; }
-          nvCopy(esc(t), t).then(function(r){ toast(r ? '제목을 복사했습니다' : '복사하지 못했습니다'); });
+          nvCopy(esc(t), t).then(function(ok2){ toast(ok2 ? '제목을 복사했습니다' : '복사하지 못했습니다'); });
           return false;
         }},
-        {label:'본문 복사', pri:true, close:false, act:function(){
-          nvCopy(html, text).then(function(r){ toast(r ? '본문을 복사했습니다' : '복사하지 못했습니다'); });
+        {label:'본문 복사', pri:true, close:false, act:function(m){
+          nvCopy(r.html, r.text).then(function(ok2){
+            toast(ok2 ? '본문을 복사했습니다' + (r.ready ? ' · 링크 UTM 포함' : '') : '복사하지 못했습니다');
+            if (ok2){ stale = false; paint(false); $('#nvTop', m).innerHTML = okMsg(); }
+          });
           return false;
         }}
-      ]
+      ],
+      onOpen: function(m){
+        paint = function(list){
+          const st = utmStatus(r, stale), el = $('#utmSt', m);
+          el.className = 'st' + (st.cls ? ' ' + st.cls : '');
+          el.innerHTML = st.t;
+          if (list) $('#utmList', m).innerHTML = utmListHtml(r);
+        };
+        const redo = function(list){ r = nvUtm(base); stale = true; scheduleSave(); paint(list); };
+        paint(true);
+        $('#utmOn', m).addEventListener('change', function(){ r.u.on = this.checked; $('#utmBody', m).hidden = !this.checked; redo(true); });
+        $('#utmCh', m).addEventListener('change', function(){ r.u.ch = this.value; redo(true); });
+        $('#utmHome', m).addEventListener('input', function(){ r.u.home = this.value.trim(); redo(true); });
+        $('#utmCamp', m).addEventListener('input', function(){ r.u.campaign = this.value.trim(); redo(true); });
+        /* utm_content 를 고치면 원고에 랜딩별로 기억합니다. 자동 값과 같거나 비우면 자동으로 돌아갑니다 */
+        $('#utmList', m).addEventListener('input', function(e){
+          const i = e.target.getAttribute('data-utmc');
+          if (i == null) return;
+          const l = r.links[+i], v = utmSlug(e.target.value);
+          if (!v || v === utmAuto(r.p, l.href)) delete r.u.content[l.href]; else r.u.content[l.href] = v;
+          redo(false);
+        });
+        $('#utmList', m).addEventListener('change', function(e){
+          const i = e.target.getAttribute('data-utmc');
+          if (i != null && r.links[+i]) e.target.value = r.links[+i].content;   /* 대문자·띄어쓰기를 규칙대로 고친 값을 보여 줍니다 */
+        });
+      }
     });
   });
 });
