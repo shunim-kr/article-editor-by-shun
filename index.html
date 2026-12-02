@@ -382,6 +382,12 @@ body.col-resizing .bd{pointer-events:none}
 .mdl .utm .st{margin-top:8px;color:var(--sub)}
 .mdl .utm .st.ok{color:#14532d}
 .mdl .utm .st.warn{color:#9a3412;font-weight:600}
+.mdl .utm .lnk,.mdl .hkbar .lnk{border:0;background:none;padding:0;font:inherit;color:#1a73e8;text-decoration:underline;cursor:pointer}
+.mdl .hkbar{display:flex;gap:8px;margin:8px 0 4px}
+.mdl details.hk{margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)}
+.mdl details.hk summary{cursor:pointer;font-size:13px;font-weight:600;margin-bottom:8px}
+.mdl details.hk ol.steps li{margin-bottom:6px}
+.mdl details.hk input[type=text]{margin-top:6px;font-size:12.5px;padding:7px 10px}
 </style>
 </head>
 <body>
@@ -572,7 +578,7 @@ body.col-resizing .bd{pointer-events:none}
             <b style="color:var(--ink)">HTML 되가져오기</b><br>
             다른 곳에 붙인 뒤 손본 글을 다시 편집기로 가져오려면 사이드바의 <code>HTML 불러오기</code>. 그곳의 HTML(아임웹은 코드보기 내용)을 붙여넣으면 블록으로 되돌아옵니다.<br><br>
             <b style="color:var(--ink)">외부 채널에 붙이기</b><br>
-            아임웹이 아닌 곳에 붙일 때는 상단 <code>외부용 HTML</code>. 끝에 <b>저작권 안내</b>(© Sweetspot. All rights reserved.)가 붙어 복사됩니다. <code>네이버 복사</code>에도 같은 안내가 붙고, 스위트스팟·팝가로 가는 링크에는 UTM 세팅 시트 규칙대로 <b>UTM이 자동으로</b> 붙습니다(창에 홈페이지 글 주소를 한 번 넣으면 됩니다. 시트에 붙일 행도 같은 창에서 복사). 아임웹 블로그는 게시판이 따로 붙이니 <code>HTML 복사</code>를 씁니다. 이 HTML을 다시 불러오면 저작권 안내는 빼고 가져옵니다.<br><br>
+            아임웹이 아닌 곳에 붙일 때는 상단 <code>외부용 HTML</code>. 끝에 <b>저작권 안내</b>(© Sweetspot. All rights reserved.)가 붙어 복사됩니다. <code>네이버 복사</code>에도 같은 안내가 붙고, 스위트스팟·팝가로 가는 링크에는 UTM 세팅 시트 규칙대로 <b>UTM이 자동으로</b> 붙습니다(창에 홈페이지 글 주소를 한 번 넣으면 됩니다. UTM 세팅 시트와 연결해 두면 <code>시트에 기록</code>으로 줄이 바로 추가되고, 연결 전에는 붙여넣을 행을 복사합니다). 아임웹 블로그는 게시판이 따로 붙이니 <code>HTML 복사</code>를 씁니다. 이 HTML을 다시 불러오면 저작권 안내는 빼고 가져옵니다.<br><br>
             <b style="color:var(--ink)">웹으로 공유</b><br>
             사이드바 <code>웹페이지로 저장</code> → 제목·여백을 갖춘 한 장짜리 웹페이지가 나옵니다. 블로그에 올리기 전 검토용으로 보내거나, 블로그에 안 맞는 글을 링크로 공유할 때 씁니다.<br><br>
             <b style="color:var(--ink)">원고 관리</b><br>
@@ -5803,12 +5809,24 @@ function utmParams(u){
   return {source:ch.source, medium:'owned', campaign: utmSlug(u.campaign) || (idx ? 'lead_' + idx : ''), pre:ch.pre, idx:idx};
 }
 function utmAuto(p, href){ return [p.pre, p.idx, utmLand(href)].filter(Boolean).join('_'); }
+/* 시트의 UTM 함수(K열)와 같은 순서. 팝가 랜딩은 시트처럼 utm_id=DM_만든날(YYMMDD)을 붙입니다 */
 function utmUrl(href, q){
   const h = href.indexOf('#');
   const base = h >= 0 ? href.slice(0, h) : href, hash = h >= 0 ? href.slice(h) : '';
   const join = base.indexOf('?') < 0 ? '?' : (/[?&]$/.test(base) ? '' : '&');
   return base + join + 'utm_source=' + q.source + '&utm_medium=' + q.medium +
-    '&utm_campaign=' + q.campaign + '&utm_content=' + q.content + hash;
+    '&utm_campaign=' + q.campaign + '&utm_content=' + q.content + (q.id ? '&utm_id=' + q.id : '') + hash;
+}
+function utmId(href){
+  try { if (!/(^|\.)popga\.co\.kr$/i.test(new URL(href).hostname)) return ''; } catch(e){ return ''; }
+  const d = new Date();
+  return 'DM_' + String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+}
+/* 시트 '날짜-주차' 탭과 같은 주차: 월요일 시작, 그 주의 목요일이 든 달·몇째 목요일 (예: 2026-02-01 → M01 W5) */
+function utmWeek(d){
+  const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  t.setDate(t.getDate() + 3 - (t.getDay() + 6) % 7);
+  return 'M' + String(t.getMonth() + 1).padStart(2, '0') + ' W' + (Math.floor((t.getDate() - 1) / 7) + 1);
 }
 function unesc(s){ const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
 /* 글자만 복사합니다(시트에 붙일 때 서식 없이 칸별로 나뉘게) */
@@ -5829,13 +5847,13 @@ function nvUtm(html){
   const links = [], by = {};
   const RE = /<a href="([^"]*)"/g;
   const key = function(href){ return href.split('#')[0]; };   /* 같은 페이지의 #위치 링크는 한 랜딩으로 묶습니다 */
-  const q = function(l){ return {source:p.source, medium:p.medium, campaign:p.campaign, content:l.content}; };
+  const q = function(l){ return {source:p.source, medium:p.medium, campaign:p.campaign, content:l.content, id:l.id}; };
   html.replace(RE, function(m, h){
     const href = unesc(h);
     if (!utmOwn(href)) return m;
     const k = key(href);
     if (!by[k]){
-      by[k] = {href:k, n:0, content: utmSlug(u.content[k]) || utmAuto(p, k)};
+      by[k] = {href:k, n:0, content: utmSlug(u.content[k]) || utmAuto(p, k), id: utmId(k)};
       links.push(by[k]);
     }
     by[k].n++;
@@ -5849,18 +5867,228 @@ function nvUtm(html){
   });
   return {html:out, text:nvPlain(out), links:links, p:p, u:u, ready:ready};
 }
-/* 시트 'UTM빌더' 탭의 A~L열 순서: 월 · 주 · 생성 일자 · 랜딩 · source · medium · campaign · content · utm_id · 소구점/키워드 · UTM 함수 · 최종 UTM 링크 */
-function utmWeek(d){
-  const off = (new Date(d.getFullYear(), d.getMonth(), 1).getDay() + 6) % 7;   /* 월요일 시작, 1일이 든 주가 W1 */
-  return Math.floor((d.getDate() - 1 + off) / 7) + 1;
+/* 시트 'UTM빌더' 탭의 A~L열 순서: 월 · 주 · 생성 일자 · 랜딩 · source · medium · campaign · content · utm_id · 소구점/키워드 · UTM 함수 · 최종 UTM 링크
+   손으로 붙여넣는 행에는 주(B)·utm_id(I)·UTM 함수(K)도 값으로 들어갑니다(시트에선 수식 칸). 자동 기록은 윗줄 수식을 이어 붙입니다. */
+function utmItems(r){
+  const d = new Date();
+  const title = String(state.meta.title || '').replace(/\s+/g, ' ').trim();
+  return r.links.map(function(l){
+    return {landing:l.href, source:r.p.source, medium:r.p.medium, campaign:r.p.campaign, content:l.content,
+      id:l.id || '', week:utmWeek(d), memo:title, url:l.url};
+  });
 }
 function utmRows(r){
   const d = new Date(), mm = String(d.getMonth() + 1).padStart(2, '0');
-  const title = String(state.meta.title || '').replace(/\s+/g, ' ').trim();
-  return r.links.map(function(l){
-    return [mm + '월', 'M' + mm + ' W' + utmWeek(d), d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate(),
-      l.href, r.p.source, r.p.medium, r.p.campaign, l.content, '', title, l.url, l.url].join('\t');
+  const day = d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate();
+  return utmItems(r).map(function(it){
+    return [mm + '월', it.week, day, it.landing, it.source, it.medium, it.campaign, it.content, it.id, it.memo, it.url, it.url].join('\t');
   }).join('\n');
+}
+
+/* ---------- UTM 시트 자동 기록 ----------
+   시트 주인이 Apps Script 웹 앱(아래 UTM_GS)을 한 번 배포하면, [시트에 기록]이 줄을 바로 보냅니다.
+   연결 주소(웹 앱 URL)와 암호(token)는 각자 브라우저에만 저장합니다 — 원고 JSON·자동 저장·공개 저장소에 넣지 않습니다.
+   팀원끼리는 '연결 주소'(URL#k=암호)를 DM 으로 주고받습니다. */
+const UTM_HOOK = 'sweetspot-editor-utm-hook';
+const UTM_GS = String.raw`/* 스위트스팟 아티클 편집기 → UTM 세팅 시트 자동 기록
+   편집기 네이버 복사 창의 [시트에 기록]이 보낸 줄을 'UTM빌더' 탭 맨 아래에 붙입니다.
+   - 윗줄이 수식인 칸(주·utm_id·UTM 함수)은 윗줄 수식을 그대로 이어 붙이고, 서식도 윗줄을 따릅니다.
+   - 최종 UTM 링크(L열)가 이미 있는 줄은 다시 넣지 않습니다.
+   이 코드는 편집기가 만들었습니다. TOKEN 은 편집기 연결 주소와 짝이니 바꾸지 마세요. */
+var SHEET_ID = '%SHEET%';
+var TAB = 'UTM빌더';
+var TOKEN = '%TOKEN%';
+
+function doPost(e) {
+  var res;
+  try { res = editorUtm_(JSON.parse(e.postData.contents)); }
+  catch (err) { res = {ok: false, error: String((err && err.message) || err)}; }
+  return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function editorUtm_(b) {
+  if (!b || b.token !== TOKEN) return {ok: false, error: 'token'};
+  var ss = SpreadsheetApp.openById(SHEET_ID);
+  var sh = ss.getSheetByName(TAB);
+  if (!sh) return {ok: false, error: 'tab'};
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var pos = editorUtmPos_(sh);
+    if (b.ping) return {ok: true, tab: TAB, last: pos.last};
+    var items = (b.rows || []).slice(0, 50).filter(editorUtmValid_);
+    if (!items.length) return {ok: false, error: 'empty'};
+    var have = {};
+    if (pos.last > pos.head) {
+      sh.getRange(pos.head + 1, 12, pos.last - pos.head, 1).getValues()
+        .forEach(function (r) { have[String(r[0]).trim()] = true; });
+    }
+    var add = items.filter(function (it) {
+      if (have[it.url]) return false;
+      have[it.url] = true;
+      return true;
+    });
+    if (!add.length) return {ok: true, added: 0, skipped: items.length};
+    var tz = ss.getSpreadsheetTimeZone(), now = new Date();
+    var prev = pos.last > pos.head ? pos.last : 0;
+    var f = prev ? sh.getRange(prev, 1, 1, 12).getFormulas()[0] : [];
+    var day = prev && sh.getRange(prev, 3).getValue() instanceof Date
+      ? Utilities.parseDate(Utilities.formatDate(now, tz, 'yyyy-MM-dd'), tz, 'yyyy-MM-dd')
+      : Utilities.formatDate(now, tz, 'yyyy. M. d');
+    var rows = add.map(function (it) {
+      return [Utilities.formatDate(now, tz, 'MM') + '월', it.week || '', day, it.landing, it.source, it.medium,
+        it.campaign, it.content, it.id || '', editorUtmText_(it.memo), it.url, it.url];
+    });
+    var start = pos.last + 1, n = rows.length;
+    if (prev) sh.getRange(prev, 1, 1, 12).copyTo(sh.getRange(start, 1, n, 12), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+    for (var c = 0; c < 12; c++) {
+      if (f[c]) sh.getRange(prev, c + 1).copyTo(sh.getRange(start, c + 1, n, 1));
+      else sh.getRange(start, c + 1, n, 1).setValues(rows.map(function (r) { return [r[c]]; }));
+    }
+    return {ok: true, added: n, skipped: items.length - n, row: start};
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* 머리글('랜딩페이지 주소')이 있는 줄과, D열(랜딩)에 값이 있는 마지막 줄을 찾습니다 */
+function editorUtmPos_(sh) {
+  var n = Math.max(sh.getLastRow(), 1);
+  var d = sh.getRange(1, 4, n, 1).getValues();
+  var head = 0, last = 0;
+  for (var i = 0; i < d.length; i++) {
+    var v = String(d[i][0]).trim();
+    if (!head && v.indexOf('랜딩페이지') === 0) head = i + 1;
+    if (v) last = i + 1;
+  }
+  if (!head) throw new Error('header');
+  return {head: head, last: Math.max(last, head)};
+}
+
+function editorUtmValid_(it) {
+  var url = /^https?:\/\/[^\s"<>]{1,1500}$/, slug = /^[a-z0-9_]{1,120}$/;
+  return !!it && url.test(it.url || '') && url.test(it.landing || '') &&
+    slug.test(it.source || '') && slug.test(it.medium || '') && slug.test(it.campaign || '') && slug.test(it.content || '') &&
+    /^(DM_\d{6})?$/.test(it.id || '') && /^(M\d\d W\d)?$/.test(it.week || '');
+}
+
+function editorUtmText_(s) {
+  s = String(s || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}`;
+let hookMem = null;
+function hookGet(){
+  try { const s = localStorage.getItem(UTM_HOOK); if (s) return JSON.parse(s) || {}; } catch(e){}
+  return hookMem || {};
+}
+function hookSet(o){ hookMem = o; try { localStorage.setItem(UTM_HOOK, JSON.stringify(o)); } catch(e){} }
+function hookReady(){ const h = hookGet(); return !!(h.url && h.token && h.ok); }
+function hookNewToken(){
+  const a = new Uint8Array(16);
+  crypto.getRandomValues(a);
+  return Array.from(a, function(x){ return x.toString(16).padStart(2, '0'); }).join('');
+}
+/* 웹 앱 URL만, 또는 팀원용 연결 주소(URL#k=암호) */
+function hookParse(s){
+  const m = /^(https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/exec)(?:#k=([0-9a-f]{32}))?$/i.exec(String(s || '').trim());
+  return m ? {url:m[1], token:(m[2] || '').toLowerCase()} : null;
+}
+function hookLink(h){ return h.url + '#k=' + h.token; }
+function hookSheetId(s){ const m = /\/spreadsheets\/d\/([\w-]{20,})/.exec(String(s || '')); return m ? m[1] : ''; }
+function hookPost(body, h){
+  h = h || hookGet();
+  return fetch(h.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify(Object.assign({token:h.token}, body))})
+    .then(function(r){ return r.text(); })
+    .then(function(t){ try { return JSON.parse(t); } catch(e){ return {ok:false, error:'reply'}; } });
+}
+function hookErr(res){
+  const e = res && res.error;
+  return e === 'token' ? '연결 암호가 맞지 않습니다. 시트를 설정한 사람에게 연결 주소를 다시 받아 주세요'
+    : e === 'tab' ? "시트에서 'UTM빌더' 탭을 찾지 못했습니다"
+    : e === 'header' ? "시트에서 '랜딩페이지 주소' 머리글을 찾지 못했습니다"
+    : e === 'reply' ? "시트가 답하지 않았습니다. 배포할 때 액세스 권한을 '모든 사용자'로 골랐는지 확인해 주세요"
+    : e === 'empty' ? '보낼 줄이 UTM 규칙에 맞지 않습니다'
+    : '기록하지 못했습니다' + (e ? ' — ' + e : '');
+}
+function openUtmHook(back){
+  let h = hookGet();
+  if (!h.token){ h = Object.assign({}, h, {token: hookNewToken()}); hookSet(h); }
+  const stHtml = function(){
+    const x = hookGet();
+    return x.ok
+      ? '<div class="okbox"><b>연결됨</b> — 시트의 ' + esc(x.tab || 'UTM빌더') + ' 탭. 네이버 복사 창의 <b>[시트에 기록]</b>을 누르면 맨 아래에 줄이 바로 추가됩니다.</div>'
+      : '<div class="warnbox"><b>아직 연결되지 않았습니다.</b> 연결 주소를 받았다면 아래 칸에 붙여넣고, 처음이라면 아래 설정 순서를 따라 주세요.</div>';
+  };
+  openModal({
+    title: 'UTM 시트 자동 기록',
+    body: '<div id="hkSt">' + stHtml() + '</div>' +
+      '<p class="d">연결 주소 (웹 앱 URL, 또는 팀원에게 받은 주소)</p>' +
+      '<input type="text" id="hkUrl" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(h.url ? hookLink(h) : '') + '">' +
+      '<div class="hkbar"><button class="btn sm" id="hkShare">팀원용 연결 주소 복사</button><button class="btn sm" id="hkOff">연결 끊기</button></div>' +
+      '<details class="hk"' + (h.url ? '' : ' open') + '><summary>처음 한 번 설정하기 — 시트 편집 권한이 있는 사람 1명</summary>' +
+      '<ol class="steps">' +
+      '<li>UTM 세팅 시트 주소를 붙여넣습니다.<input type="text" id="hkSheet" placeholder="https://docs.google.com/spreadsheets/d/…/edit" value="' +
+        esc(h.sheet ? 'https://docs.google.com/spreadsheets/d/' + h.sheet + '/edit' : '') + '"></li>' +
+      '<li><button class="btn sm" id="hkCode">Apps Script 코드 복사</button> → <b>script.google.com</b>에서 <b>새 프로젝트</b>를 만들고, 있던 내용을 지운 뒤 붙여넣고 저장합니다. ' +
+        '시트에 이미 있는 Apps Script는 건드리지 않습니다.</li>' +
+      '<li>오른쪽 위 <b>배포 → 새 배포</b> → 유형 <b>웹 앱</b> → 다음 사용자 인증 정보로 실행: <b>나</b> · 액세스 권한: <b>모든 사용자</b> → <b>배포</b>.</li>' +
+      '<li>액세스 승인에서 본인 계정을 고르고 <b>허용</b>합니다. "확인되지 않은 앱" 안내가 나오면 <b>고급 → 프로젝트로 이동</b>을 누릅니다(직접 만든 스크립트라서 나오는 안내입니다).</li>' +
+      '<li>나온 <b>웹 앱 URL</b>을 위 칸에 붙여넣고 <b>[연결 확인]</b>을 누릅니다.</li>' +
+      '<li>팀원에게는 <b>[팀원용 연결 주소 복사]</b>로 복사한 주소를 슬랙 DM으로 보내 주세요. 이 주소가 있으면 누구나 시트에 줄을 더할 수 있으니 공개 채널에는 올리지 마세요.</li>' +
+      '</ol>' +
+      '<p class="d" style="margin-top:8px">액세스 권한에 \'모든 사용자\'가 없으면 회사 설정으로 막힌 것입니다. 그때는 자동 기록 대신 <b>[시트용 행 복사]</b>로 붙여넣어 주세요.</p>' +
+      '</details>',
+    note: '연결 정보는 이 브라우저에만 저장됩니다',
+    buttons: [
+      {label:'닫기', act:function(){ if (back) setTimeout(back, 0); }},
+      {label:'연결 확인', pri:true, close:false, act:function(m){
+        const p = hookParse($('#hkUrl', m).value);
+        if (!p){ toast('웹 앱 URL 형식이 아닙니다 (script.google.com/…/exec)'); return false; }
+        const cur = hookGet();
+        const next = {url:p.url, token:p.token || cur.token, sheet:cur.sheet || '', ok:false};
+        const btn = m.querySelector('.mf .pri');
+        btn.disabled = true; btn.textContent = '확인 중…';
+        hookPost({ping:true}, next).then(function(res){
+          if (res && res.ok){ next.ok = true; next.tab = res.tab; toast('시트와 연결했습니다'); }
+          else toast(hookErr(res));
+          hookSet(next);
+        }, function(){ hookSet(next); toast(hookErr({error:'reply'})); }).then(function(){
+          btn.disabled = false; btn.textContent = '연결 확인';
+          $('#hkSt', m).innerHTML = stHtml();
+          $('#hkUrl', m).value = hookLink(hookGet());
+        });
+        return false;
+      }}
+    ],
+    onOpen: function(m){
+      $('#hkSheet', m).addEventListener('change', function(){
+        const id = hookSheetId(this.value);
+        if (id) hookSet(Object.assign(hookGet(), {sheet:id}));
+      });
+      $('#hkCode', m).addEventListener('click', function(){
+        const id = hookSheetId($('#hkSheet', m).value);
+        if (!id){ toast('UTM 세팅 시트 주소를 먼저 붙여넣어 주세요'); $('#hkSheet', m).focus(); return; }
+        const x = Object.assign(hookGet(), {sheet:id});
+        hookSet(x);
+        plainCopy(UTM_GS.replace('%SHEET%', id).replace('%TOKEN%', x.token)).then(function(ok){
+          toast(ok ? 'Apps Script 코드를 복사했습니다' : '복사하지 못했습니다');
+        });
+      });
+      $('#hkShare', m).addEventListener('click', function(){
+        const x = hookGet();
+        if (!x.ok){ toast('먼저 [연결 확인]으로 연결해 주세요'); return; }
+        plainCopy(hookLink(x)).then(function(ok){ toast(ok ? '팀원용 연결 주소를 복사했습니다 — DM으로만 보내 주세요' : '복사하지 못했습니다'); });
+      });
+      $('#hkOff', m).addEventListener('click', function(){
+        const x = hookGet();
+        hookSet({token:x.token, sheet:x.sheet || ''});
+        $('#hkUrl', m).value = '';
+        $('#hkSt', m).innerHTML = stHtml();
+        toast('연결을 끊었습니다');
+      });
+    }
+  });
 }
 function utmBoxHtml(r){
   const u = r.u;
@@ -5872,7 +6100,9 @@ function utmBoxHtml(r){
       '<div class="ur"><span>홈페이지 글 주소</span><input type="text" id="utmHome" placeholder="sweetspot.co.kr/contents_blog/?idx=…  (글 번호만 넣어도 됩니다)" value="' + esc(u.home) + '">' +
       '<span>utm_campaign</span><input type="text" id="utmCamp" placeholder="비워 두면 lead_글번호" value="' + esc(u.campaign) + '"></div>' +
       '<div id="utmList"></div></div>' +
-    '<div class="st" id="utmSt"></div></div>';
+    '<div class="st" id="utmSt"></div>' +
+    '<div class="st">시트 자동 기록: ' + (hookReady() ? '<b>연결됨</b>' : '연결 안 됨') +
+      ' · <button type="button" class="lnk" id="utmHook">' + (hookReady() ? '설정 보기' : '연결하기') + '</button></div></div>';
 }
 function utmListHtml(r){
   if (!r.links.length) return '';
@@ -5897,7 +6127,7 @@ function utmStatus(r, dirty){
 $('#bNaver').addEventListener('click', function(){
   const base = naverHtml();
   if (!base){ toast('복사할 내용이 없습니다'); return; }
-  let r = nvUtm(base), stale = false, paint = function(){};
+  let r = nvUtm(base), stale = false, hookFailed = false, paint = function(){};
   /* UTM 을 붙여야 하는데 글 주소가 아직 없으면, 원래 주소로 먼저 복사하지 않고 주소를 받은 뒤 복사하게 합니다 */
   const wait = r.u.on && r.links.length > 0 && !r.p.campaign;
   const all = flatBlocks();
@@ -5937,11 +6167,26 @@ $('#bNaver').addEventListener('click', function(){
       note: '블록 ' + all.length + '개 · 사진 ' + imgs + '장' + (ph ? ' · 사진 자리 ' + ph + '개' : ''),
       buttons: [
         {label:'닫기'},
-        {label:'시트용 행 복사', close:false, act:function(){
+        /* 시트와 연결돼 있으면 바로 기록, 아니면(또는 기록이 실패하면) 붙여넣을 행을 복사합니다 */
+        {label: hookReady() ? '시트에 기록' : '시트용 행 복사', close:false, act:function(m){
           if (!r.ready){ toast('UTM이 붙은 링크가 없습니다'); return false; }
-          plainCopy(utmRows(r)).then(function(ok2){
-            toast(ok2 ? '시트에 붙일 ' + r.links.length + '줄을 복사했습니다' : '복사하지 못했습니다');
-          });
+          const btn = m.querySelector('.mf button[data-i="1"]');
+          if (!hookReady() || hookFailed){
+            plainCopy(utmRows(r)).then(function(ok2){
+              toast(ok2 ? '시트에 붙일 ' + r.links.length + '줄을 복사했습니다 — 시트 맨 아래 빈 줄 A열에 붙여넣으세요' : '복사하지 못했습니다');
+            });
+            return false;
+          }
+          btn.disabled = true; btn.textContent = '기록 중…';
+          hookPost({rows: utmItems(r)}).then(function(res){
+            if (res && res.ok){
+              toast(res.added ? '시트에 ' + res.added + '줄 기록했습니다' + (res.skipped ? ' · 이미 있던 ' + res.skipped + '줄은 건너뜀' : '')
+                : '이미 모두 시트에 있습니다 (' + res.skipped + '줄)');
+              btn.textContent = '시트에 기록';
+            } else { hookFailed = true; toast(hookErr(res) + ' — 버튼이 [시트용 행 복사]로 바뀝니다'); btn.textContent = '시트용 행 복사'; }
+          }, function(){
+            hookFailed = true; toast(hookErr({error:'reply'})); btn.textContent = '시트용 행 복사';
+          }).then(function(){ btn.disabled = false; });
           return false;
         }},
         {label:'제목 복사', close:false, act:function(){
@@ -5967,6 +6212,8 @@ $('#bNaver').addEventListener('click', function(){
         };
         const redo = function(list){ r = nvUtm(base); stale = true; scheduleSave(); paint(list); };
         paint(true);
+        /* 연결 설정 창을 닫으면 네이버 복사 창으로 돌아옵니다 */
+        $('#utmHook', m).addEventListener('click', function(){ openUtmHook(function(){ $('#bNaver').click(); }); });
         $('#utmOn', m).addEventListener('change', function(){ r.u.on = this.checked; $('#utmBody', m).hidden = !this.checked; redo(true); });
         $('#utmCh', m).addEventListener('change', function(){ r.u.ch = this.value; redo(true); });
         $('#utmHome', m).addEventListener('input', function(){ r.u.home = this.value.trim(); redo(true); });
