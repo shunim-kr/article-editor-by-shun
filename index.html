@@ -5544,7 +5544,8 @@ function openHtmlModal(ext){
    - 유튜브: iframe 이면 영상으로 들어감
    - 콜아웃: 배경색 있는 1칸 표가 가장 비슷함 (인용구·이모지 문단보다 나음)
    - 버튼: 굵은 링크. 주소만 한 줄로 두어도 링크 카드로 바뀌지 않음
-     → 2026-12-03 눈에 잘 안 띈다고 해서 기본은 '버튼 그림 + 링크'(nvShot). 창의 체크를 끄면 예전처럼 굵은 링크
+     → 2026-12-03 눈에 잘 안 띈다고 해서 '버튼 그림 + 링크'(nvShot). 그림은 시트 연결 Apps Script 로 드라이브에 올려
+       https 주소로 넣는다(data URI 는 네이버가 거절). 연결이 없거나 창의 체크를 끄면 예전처럼 굵은 링크
    - 목록 들여쓰기는 풀림. 토글은 네이버에 없어서 펼친 채로 넣음
    ================================================================== */
 function nvHex(c){
@@ -5771,17 +5772,19 @@ function nvCopy(html, text){
    - 바탕(색·그라데이션·테두리·그림자)은 편집기와 같은 HTML 을 SVG foreignObject 로 그립니다.
      SVG 그림 안에서는 웹 글꼴(Pretendard)을 못 쓰므로 글자는 빼고, 캔버스에 Pretendard 로 따로 씁니다.
    - 2배 크기로 그리고 width·height 에는 원래 크기를 적습니다. 그림자가 있으면 그만큼 투명 여백을 둡니다.
-   - 그리지 못하면(다른 브라우저 등) 그 버튼만 예전처럼 굵은 링크로 넣습니다.
+   - 네이버는 data URI 그림을 '허용하지 않는 형식'으로 거절하고, https 주소 그림은 링크·width 까지 받습니다(2026-12-03 시험).
+     그래서 그린 그림을 시트 기록용 Apps Script(UTM_GS)로 드라이브에 올려 공개 주소를 받아 넣습니다.
+     시트 연결이 없으면 버튼은 굵은 링크입니다. 같은 버튼은 지문(SHA-256) 이름이라 한 번만 올라갑니다.
+   - 그리거나 올리지 못하면 그 버튼만 예전처럼 굵은 링크로 넣습니다.
    - 체크(사용자 설정)는 각자 브라우저에 저장합니다. 원고 파일에는 들어가지 않습니다.
    ================================================================== */
 const NV_BTN_PREF = 'sweetspot-editor-nv-btnimg';
 const NV_DOC_W = 693;          /* 네이버 글 본문 폭 — 꽉 찬 버튼의 너비 */
 const NV_SHOT_SCALE = 2;
-/* 2026-12-03 시험: 네이버는 data URI 그림을 '허용하지 않는 형식'으로 거절하고, https 주소 그림은 링크·width 까지 받는다.
-   그림을 공개 주소에 올리는 길이 생길 때까지 끕니다(끄면 버튼은 굵은 링크) */
-const NV_BTN_IMG_READY = false;
-const nvBtnIds = {}, nvBtnSpecs = [], nvShotP = {}, nvShotV = {};
-function nvBtnImgOn(){ if (!NV_BTN_IMG_READY) return false; try { return localStorage.getItem(NV_BTN_PREF) !== '0'; } catch(e){ return true; } }
+const NV_IMG_URL = 'https://lh3.googleusercontent.com/d/';   /* 드라이브 파일 ID 를 붙이면 그림 주소 */
+const nvBtnIds = {}, nvBtnSpecs = [], nvShotP = {}, nvShotV = {}, nvUrlV = {};
+let nvFillErr = '', nvFillUp = false;   /* 마지막 nvFill 의 실패 이유 · 그림을 올렸는지 */
+function nvBtnImgOn(){ if (!hookReady()) return false; try { return localStorage.getItem(NV_BTN_PREF) !== '0'; } catch(e){ return true; } }
 function nvBtnImgSet(on){ try { localStorage.setItem(NV_BTN_PREF, on ? '1' : '0'); } catch(e){} }
 /* 모양이 같은 버튼은 한 번만 그립니다. 브랜드 색이 바뀌면 다시 그립니다 */
 function nvBtnId(b, fallback){
@@ -5801,15 +5804,57 @@ function nvShot(id){
   }
   return nvShotP[id];
 }
-/* 복사 직전에 자리(nvbtn:N)를 실제 그림으로 바꿉니다. 그리지 못한 버튼은 굵은 링크 글자로 */
+/* 그림 이름 = PNG 내용의 SHA-256 앞 32자리. Apps Script 가 같은 방법으로 확인합니다 */
+function nvPngName(src){
+  const bin = atob(src.split(',')[1]), a = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return crypto.subtle.digest('SHA-256', a).then(function(h){
+    return Array.from(new Uint8Array(h), function(x){ return x.toString(16).padStart(2, '0'); }).join('').slice(0, 32) + '.png';
+  });
+}
+/* 아직 주소가 없는 그림을 드라이브에 올립니다(한 번에 10개씩) */
+function nvUpload(ids){
+  const need = ids.filter(function(id, i){ return ids.indexOf(id) === i && nvShotV[id] && !nvUrlV[id]; });
+  if (!need.length) return Promise.resolve();
+  nvFillUp = true;
+  toast('버튼 그림 ' + need.length + '개를 올리는 중…');
+  return Promise.all(need.map(function(id){ return nvPngName(nvShotV[id].src); })).then(function(names){
+    let chain = Promise.resolve();
+    for (let k = 0; k < need.length; k += 10){
+      const part = need.slice(k, k + 10), pn = names.slice(k, k + 10);
+      chain = chain.then(function(){
+        if (nvFillErr) return;
+        return hookPost({imgs: part.map(function(id, i){ return {name: pn[i], data: nvShotV[id].src.split(',')[1]}; })}).then(function(res){
+          if (res && res.ok && res.ids){
+            part.forEach(function(id, i){ if (res.ids[pn[i]]) nvUrlV[id] = NV_IMG_URL + res.ids[pn[i]]; });
+            if (part.some(function(id){ return !nvUrlV[id]; })) nvFillErr = 'some';
+          } else nvFillErr = (res && res.error) || 'reply';
+        });
+      });
+    }
+    return chain;
+  });
+}
+function nvImgErr(e){
+  return e === 'empty' ? '시트 연결용 Apps Script가 예전 코드입니다. 사이드바 <b>UTM 시트 기록 → 시트 연결 설정</b>에서 새 코드로 바꿔 주세요'
+    : e === 'share' ? '회사 구글 설정이 \'링크가 있는 모든 사용자\' 공개를 막아 버튼 그림을 공개하지 못했습니다'
+    : e === 'some' ? '버튼 그림 일부를 올리지 못했습니다'
+    : e === 'hash' ? '이 브라우저에서는 버튼 그림을 올릴 수 없습니다(Chrome 권장)'
+    : hookErr({error: e}).replace('기록하지 못했습니다', '버튼 그림을 올리지 못했습니다');
+}
+/* 복사 직전에 자리(nvbtn:N)를 실제 그림 주소로 바꿉니다. 그리거나 올리지 못한 버튼은 굵은 링크 글자로 */
 function nvFill(html){
   const ids = [];
   html.replace(/src="nvbtn:(\d+)"/g, function(m, i){ ids.push(+i); return m; });
+  nvFillErr = ''; nvFillUp = false;
   if (!ids.length) return Promise.resolve(html);
   return Promise.all(ids.map(nvShot)).then(function(){
+    if (!(window.crypto && crypto.subtle)){ nvFillErr = 'hash'; return; }
+    return nvUpload(ids);
+  }).catch(function(err){ console.warn(err); nvFillErr = nvFillErr || 'reply'; }).then(function(){
     return html.replace(/<img src="nvbtn:(\d+)" alt="([^"]*)">/g, function(m, i, alt){
-      const v = nvShotV[+i];
-      return v ? '<img src="' + v.src + '" alt="' + alt + '" width="' + v.w + '" height="' + v.h + '">'
+      const v = nvShotV[+i], u = nvUrlV[+i];
+      return v && u ? '<img src="' + u + '" alt="' + alt + '" width="' + v.w + '" height="' + v.h + '">'
         : '<b>' + esc(nvBtnSpecs[+i].t) + '</b>';
     });
   });
@@ -6031,9 +6076,13 @@ const UTM_GS = String.raw`/* 스위트스팟 아티클 편집기 → UTM 세팅 
    - 연결 암호는 코드에 없습니다. 배포 뒤 편집기에서 처음 [연결 확인]을 누를 때 정해져 이 프로젝트의
      '스크립트 속성' EDITOR_TOKEN 에 저장되고, 그다음부터는 같은 암호만 받습니다.
      암호를 바꾸려면 프로젝트 설정 → 스크립트 속성에서 EDITOR_TOKEN 을 지우고 편집기에서 다시 연결하세요.
+   - 네이버 복사 때 버튼 그림(PNG)도 받아 내 드라이브의 '아티클 편집기 버튼 그림 (네이버용)' 폴더에 저장하고
+     '링크가 있는 모든 사용자' 보기로 공개합니다. 네이버는 인터넷 주소가 있는 그림만 받기 때문입니다.
+     파일 이름은 그림 내용의 지문(SHA-256)이라 같은 버튼은 한 번만 저장됩니다.
    이 코드는 편집기가 만들었습니다. */
 var SHEET_ID = '%SHEET%';
 var TAB = 'UTM빌더';
+var IMG_FOLDER = '아티클 편집기 버튼 그림 (네이버용)';
 
 function doPost(e) {
   var res;
@@ -6048,11 +6097,12 @@ function editorUtm_(b) {
   lock.waitLock(20000);
   try {
     if (!editorUtmToken_(b.token, b.ping)) return {ok: false, error: 'token'};
+    if (b.imgs) return editorImgs_(b.imgs);
     var ss = SpreadsheetApp.openById(SHEET_ID);
     var sh = ss.getSheetByName(TAB);
     if (!sh) return {ok: false, error: 'tab'};
     var pos = editorUtmPos_(sh);
-    if (b.ping) return {ok: true, tab: TAB, last: pos.last};
+    if (b.ping) return {ok: true, tab: TAB, last: pos.last, img: true};
     var items = (b.rows || []).slice(0, 50).filter(editorUtmValid_);
     if (!items.length) return {ok: false, error: 'empty'};
     var have = {};
@@ -6124,6 +6174,43 @@ function editorUtmValid_(it) {
 function editorUtmText_(s) {
   s = String(s || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+/* 버튼 그림: [{name: '<지문 32자리>.png', data: base64}] → {ok, ids: {name: 드라이브 파일 ID}} */
+function editorImgs_(list) {
+  if (!Array.isArray(list) || !list.length || list.length > 20) return {ok: false, error: 'empty'};
+  var folder = editorImgFolder_(), ids = {};
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i] || {}, name = String(it.name || '');
+    if (!/^[0-9a-f]{32}\.png$/.test(name) || typeof it.data !== 'string' || it.data.length > 3000000) continue;
+    var found = folder.getFilesByName(name), file = null;
+    if (found.hasNext()) file = found.next();
+    else {
+      var bytes = Utilities.base64Decode(it.data);
+      if (bytes.length < 8 || bytes[0] !== -119 || bytes[1] !== 80 || bytes[2] !== 78 || bytes[3] !== 71) continue;   /* PNG 인지 */
+      if (editorHex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes)).slice(0, 32) + '.png' !== name) continue;
+      file = folder.createFile(Utilities.newBlob(bytes, 'image/png', name));
+    }
+    try {
+      if (file.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (err) { return {ok: false, error: 'share'}; }
+    ids[name] = file.getId();
+  }
+  return {ok: true, ids: ids};
+}
+
+function editorImgFolder_() {
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty('EDITOR_IMG_FOLDER');
+  if (id) {
+    try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (err) {}
+  }
+  var made = DriveApp.createFolder(IMG_FOLDER);
+  p.setProperty('EDITOR_IMG_FOLDER', made.getId());
+  return made;
+}
+
+function editorHex_(bytes) {
+  return bytes.map(function (x) { return ('0' + (x & 255).toString(16)).slice(-2); }).join('');
 }`;
 let hookMem = null;
 function hookGet(){
@@ -6166,7 +6253,8 @@ function openUtmHook(back){
   const stHtml = function(){
     const x = hookGet();
     return x.ok
-      ? '<div class="okbox"><b>연결됨</b> — 시트의 ' + esc(x.tab || 'UTM빌더') + ' 탭. 네이버 복사 창의 <b>[시트에 기록]</b>을 누르면 맨 아래에 줄이 바로 추가됩니다.</div>'
+      ? '<div class="okbox"><b>연결됨</b> — 시트의 ' + esc(x.tab || 'UTM빌더') + ' 탭. 네이버 복사 창의 <b>[시트에 기록]</b>을 누르면 맨 아래에 줄이 바로 추가됩니다. ' +
+        '네이버 복사 때 버튼 그림도 이 연결로 드라이브에 올립니다.</div>'
       : '<div class="warnbox"><b>아직 연결되지 않았습니다.</b> 연결 주소를 받았다면 아래 칸에 붙여넣고, 처음이라면 아래 설정 순서를 따라 주세요.</div>';
   };
   openModal({
@@ -6182,11 +6270,13 @@ function openUtmHook(back){
       '<li><button class="btn sm" id="hkCode">Apps Script 코드 복사</button> → <b>script.google.com</b>에서 <b>새 프로젝트</b>를 만들고, 있던 내용을 지운 뒤 붙여넣고 저장합니다. ' +
         '시트에 이미 있는 Apps Script는 건드리지 않습니다.</li>' +
       '<li>오른쪽 위 <b>배포 → 새 배포</b> → 유형 <b>웹 앱</b> → 다음 사용자 인증 정보로 실행: <b>나</b> · 액세스 권한: <b>모든 사용자</b> → <b>배포</b>.</li>' +
-      '<li>액세스 승인에서 본인 계정을 고르고 <b>허용</b>합니다. "확인되지 않은 앱" 안내가 나오면 <b>고급 → 프로젝트로 이동</b>을 누릅니다(직접 만든 스크립트라서 나오는 안내입니다).</li>' +
+      '<li>액세스 승인에서 본인 계정을 고르고 <b>허용</b>합니다(시트와 드라이브 권한 — 드라이브는 네이버용 버튼 그림을 올리는 데 씁니다). "확인되지 않은 앱" 안내가 나오면 <b>고급 → 프로젝트로 이동</b>을 누릅니다(직접 만든 스크립트라서 나오는 안내입니다).</li>' +
       '<li>나온 <b>웹 앱 URL</b>을 위 칸에 붙여넣고 <b>[연결 확인]</b>을 누릅니다.</li>' +
       '<li>팀원에게는 <b>[팀원용 연결 주소 복사]</b>로 복사한 주소를 슬랙 DM으로 보내 주세요. 이 주소가 있으면 누구나 시트에 줄을 더할 수 있으니 공개 채널에는 올리지 마세요.</li>' +
       '</ol>' +
       '<p class="d" style="margin-top:8px">액세스 권한에 \'모든 사용자\'가 없으면 회사 설정으로 막힌 것입니다. 그때는 자동 기록 대신 <b>[시트용 행 복사]</b>로 붙여넣어 주세요.</p>' +
+      '<p class="d" style="margin-top:8px"><b>코드가 바뀌었을 때</b>(2026-12-03 버튼 그림 추가 등): 2번처럼 코드를 복사해 그 프로젝트에 <b>바꿔 붙이고</b> 저장한 뒤, ' +
+      '<b>배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포</b>. 웹 앱 주소와 연결 암호는 그대로라 팀원은 할 일이 없습니다. 새 권한을 물으면 허용합니다.</p>' +
       '</details>',
     note: '연결 정보는 이 브라우저에만 저장됩니다',
     buttons: [
@@ -6289,15 +6379,20 @@ $('#bNaver').addEventListener('click', function(){
   const okMsg = function(){
     return '<div class="okbox"><b>본문을 복사했습니다' + (r.ready ? ' (링크 UTM 포함)' : '') + '.</b> 네이버 글쓰기 본문에 바로 붙여넣으면 됩니다.</div>';
   };
-  /* 버튼 그림은 복사 직전에 그립니다(nvFill). 같은 모양은 한 번만 그려 두므로 [본문 복사]를 다시 누를 땐 바로 됩니다 */
+  const imgErrHtml = function(){
+    return nvFillErr ? '<div class="warnbox"><b>버튼을 굵은 링크로 넣었습니다.</b> ' + nvImgErr(nvFillErr) + '</div>' : '';
+  };
+  nvFillErr = ''; nvFillUp = false;
+  /* 버튼 그림은 복사 직전에 그려 드라이브에 올립니다(nvFill). 같은 모양은 한 번만 그리고 올리므로 [본문 복사]를 다시 누를 땐 바로 됩니다 */
   (wait ? Promise.resolve(null) : nvFill(r.html).then(function(h){ return nvCopy(h, r.text); })).then(function(ok){
     let msg = ok === null
       ? '<div class="warnbox"><b>아직 복사하지 않았습니다.</b> 아래 상자에 <b>홈페이지 글 주소</b>를 넣고 <b>[본문 복사]</b>를 눌러 주세요. ' +
         'UTM 없이 복사하려면 체크를 끄고 누르면 됩니다.</div>'
       : ok ? okMsg()
+      : nvFillUp ? '<div class="okbox"><b>버튼 그림을 올렸습니다.</b> 그림을 올리는 사이 자동 복사 시간이 지나서, 아래 <b>[본문 복사]</b>를 한 번 눌러 주세요.</div>'
       : '<div class="warnbox"><b>자동 복사가 막혔습니다.</b> 아래 <b>[본문 복사]</b>를 눌러 주세요.</div>';
-    msg = '<div id="nvTop">' + msg + '</div>' + utmBoxHtml(r);
-    if (nBtn && NV_BTN_IMG_READY) msg += '<label class="chk" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;font-size:13px;line-height:1.5">' +
+    msg = '<div id="nvTop">' + msg + '</div><div id="nvImgSt">' + imgErrHtml() + '</div>' + utmBoxHtml(r);
+    if (nBtn && hookReady()) msg += '<label class="chk" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;font-size:13px;line-height:1.5">' +
       '<input type="checkbox" id="nvBtnImg"' + (nvBtnImgOn() ? ' checked' : '') + ' style="margin-top:3px">' +
       '<span><b>버튼 ' + nBtn + '개를 그림으로 넣기</b> — 편집기에서 보이는 버튼 모양 그대로 들어가고, 링크는 그림에 걸립니다. ' +
       '끄면 굵은 글씨 링크로 들어갑니다.</span></label>';
@@ -6308,6 +6403,7 @@ $('#bNaver').addEventListener('click', function(){
     if (nested) notes.push('들여쓴 목록은 네이버에서 <b>들여쓰기가 풀립니다</b>. 필요하면 네이버에서 다시 들여써 주세요.');
     const nBanner = all.filter(function(b){ return b.type === 'banner'; }).length;
     if (nBanner) notes.push('배너 ' + nBanner + '개는 <b>배경색 있는 1칸 표</b>로 들어갑니다. 그라데이션과 버튼 모양은 빠지고 버튼은 굵은 링크가 됩니다.');
+    if (nBtn && !hookReady()) notes.push('버튼 ' + nBtn + '개는 굵은 글씨 링크로 들어갑니다. 버튼 모양 그대로 <b>그림</b>으로 넣으려면 위 상자의 <b>시트 자동 기록</b>을 연결해 주세요 — 그림을 올릴 곳으로 같은 연결을 씁니다.');
     openModal({
       title: '네이버 블로그에 붙여넣기',
       body: msg +
@@ -6353,7 +6449,9 @@ $('#bNaver').addEventListener('click', function(){
         }},
         {label:'본문 복사', pri:true, close:false, act:function(m){
           nvFill(r.html).then(function(h){ return nvCopy(h, r.text); }).then(function(ok2){
-            toast(ok2 ? '본문을 복사했습니다' + (r.ready ? ' · 링크 UTM 포함' : '') : '복사하지 못했습니다');
+            $('#nvImgSt', m).innerHTML = imgErrHtml();
+            toast(!ok2 ? (nvFillUp ? '버튼 그림을 올렸습니다 — [본문 복사]를 한 번 더 눌러 주세요' : '복사하지 못했습니다')
+              : '본문을 복사했습니다' + (r.ready ? ' · 링크 UTM 포함' : '') + (nvFillErr ? ' · 버튼은 굵은 링크' : ''));
             if (ok2){ stale = false; paint(false); $('#nvTop', m).innerHTML = okMsg(); }
           });
           return false;
