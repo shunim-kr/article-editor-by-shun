@@ -5544,6 +5544,7 @@ function openHtmlModal(ext){
    - 유튜브: iframe 이면 영상으로 들어감
    - 콜아웃: 배경색 있는 1칸 표가 가장 비슷함 (인용구·이모지 문단보다 나음)
    - 버튼: 굵은 링크. 주소만 한 줄로 두어도 링크 카드로 바뀌지 않음
+     → 2026-12-03 눈에 잘 안 띈다고 해서 기본은 '버튼 그림 + 링크'(nvShot). 창의 체크를 끄면 예전처럼 굵은 링크
    - 목록 들여쓰기는 풀림. 토글은 네이버에 없어서 펼친 채로 넣음
    ================================================================== */
 function nvHex(c){
@@ -5689,7 +5690,11 @@ function nvBlock(b){
       let t = String(b.text || '').trim() || href;
       if (!t) return '';
       if (!/^(\p{Extended_Pictographic}|[→▶►»])|[→▶►»]\s*$/u.test(t)) t = '👉 ' + t;
-      return '<p' + nvAlign(b.align) + '>' + (href ? '<a href="' + esc(href) + '" target="_blank"><b>' + esc(t) + '</b></a>' : '<b>' + esc(t) + '</b>') + '</p>';
+      /* 버튼 그림 — 여기서는 자리만 잡고, 복사하기 직전에 nvFill 이 그림으로 바꿉니다 */
+      const inner = nvBtnImgOn() && String(b.text || '').trim()
+        ? '<img src="nvbtn:' + nvBtnId(b, t) + '" alt="' + esc(String(b.text).trim()) + '">'
+        : '<b>' + esc(t) + '</b>';
+      return '<p' + nvAlign(b.full ? 'center' : b.align) + '>' + (href ? '<a href="' + esc(href) + '" target="_blank">' + inner + '</a>' : inner) + '</p>';
     }
     case 'youtube': {
       const id = ytId(b.url);
@@ -5732,7 +5737,7 @@ function naverHtml(){
 function nvPlain(html){
   const d = document.createElement('div');
   d.style.cssText = 'position:fixed;left:-9999px;top:0;white-space:pre-wrap';
-  d.innerHTML = html;
+  d.innerHTML = html.replace(/<img src="nvbtn:\d+" alt="([^"]*)">/g, '$1');   /* 버튼 그림 자리는 버튼 글자로 */
   document.body.appendChild(d);
   const t = d.innerText;
   d.remove();
@@ -5758,6 +5763,124 @@ function nvCopy(html, text){
     })]).then(function(){ return true; }, function(){ return false; });
   }
   return Promise.resolve(false);
+}
+
+/* ==================================================================
+   네이버용 버튼 그림 (2026-12-03) — 네이버는 버튼의 배경색·그라데이션·모서리를 받지 못해 굵은 링크로만 들어가
+   눈에 잘 띄지 않습니다. 그래서 버튼을 편집기에서 보이는 모양 그대로 PNG 로 그리고 그 그림에 링크를 겁니다.
+   - 바탕(색·그라데이션·테두리·그림자)은 편집기와 같은 HTML 을 SVG foreignObject 로 그립니다.
+     SVG 그림 안에서는 웹 글꼴(Pretendard)을 못 쓰므로 글자는 빼고, 캔버스에 Pretendard 로 따로 씁니다.
+   - 2배 크기로 그리고 width·height 에는 원래 크기를 적습니다. 그림자가 있으면 그만큼 투명 여백을 둡니다.
+   - 그리지 못하면(다른 브라우저 등) 그 버튼만 예전처럼 굵은 링크로 넣습니다.
+   - 체크(사용자 설정)는 각자 브라우저에 저장합니다. 원고 파일에는 들어가지 않습니다.
+   ================================================================== */
+const NV_BTN_PREF = 'sweetspot-editor-nv-btnimg';
+const NV_DOC_W = 693;          /* 네이버 글 본문 폭 — 꽉 찬 버튼의 너비 */
+const NV_SHOT_SCALE = 2;
+const nvBtnIds = {}, nvBtnSpecs = [], nvShotP = {}, nvShotV = {};
+function nvBtnImgOn(){ try { return localStorage.getItem(NV_BTN_PREF) !== '0'; } catch(e){ return true; } }
+function nvBtnImgSet(on){ try { localStorage.setItem(NV_BTN_PREF, on ? '1' : '0'); } catch(e){} }
+/* 모양이 같은 버튼은 한 번만 그립니다. 브랜드 색이 바뀌면 다시 그립니다 */
+function nvBtnId(b, fallback){
+  const k = JSON.stringify([String(b.text).trim(), b.preset || '', b.bg || '', b.fg || '', b.shape || '', b.size || '', !!b.full,
+    (state.design && state.design.brand) || '']);
+  if (!(k in nvBtnIds)){
+    nvBtnIds[k] = nvBtnSpecs.length;
+    nvBtnSpecs.push({b: JSON.parse(JSON.stringify(b)), t: fallback});
+  }
+  return nvBtnIds[k];
+}
+function nvShot(id){
+  if (!nvShotP[id]){
+    nvShotP[id] = nvDraw(nvBtnSpecs[id].b).then(function(v){ nvShotV[id] = v; return v; }, function(err){
+      console.warn('버튼 그림을 만들지 못했습니다', err); nvShotV[id] = null; return null;
+    });
+  }
+  return nvShotP[id];
+}
+/* 복사 직전에 자리(nvbtn:N)를 실제 그림으로 바꿉니다. 그리지 못한 버튼은 굵은 링크 글자로 */
+function nvFill(html){
+  const ids = [];
+  html.replace(/src="nvbtn:(\d+)"/g, function(m, i){ ids.push(+i); return m; });
+  if (!ids.length) return Promise.resolve(html);
+  return Promise.all(ids.map(nvShot)).then(function(){
+    return html.replace(/<img src="nvbtn:(\d+)" alt="([^"]*)">/g, function(m, i, alt){
+      const v = nvShotV[+i];
+      return v ? '<img src="' + v.src + '" alt="' + alt + '" width="' + v.w + '" height="' + v.h + '">'
+        : '<b>' + esc(nvBtnSpecs[+i].t) + '</b>';
+    });
+  });
+}
+/* box-shadow 가 바깥으로 번지는 만큼 (inset 은 제외) */
+function nvShadowPad(bs){
+  let pad = 0;
+  String(bs || '').split(/,(?![^(]*\))/).forEach(function(s){
+    if (/inset/.test(s) || /none/.test(s)) return;
+    const n = (s.replace(/rgba?\([^)]*\)/g, '').match(/-?[\d.]+px/g) || []).map(parseFloat);
+    if (n.length >= 3) pad = Math.max(pad, n[2] + (n[3] || 0) + Math.max(Math.abs(n[0]), Math.abs(n[1])));
+  });
+  return Math.min(40, Math.ceil(pad));
+}
+function nvDraw(b){
+  const d = state.design, s = BTN_SIZE[b.size] || BTN_SIZE.md;
+  const text = String(b.text).trim();
+  const font = '700 ' + s.f + 'px ' + FONT;
+  const ready = document.fonts && document.fonts.load ? document.fonts.load(font, text).catch(function(){}) : Promise.resolve();
+  return ready.then(function(){
+    /* 1. 편집기 출력과 같은 HTML 로 화면 밖에 그려 크기·글자 위치·색을 잽니다 */
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + NV_DOC_W + 'px;';
+    host.innerHTML = (b.preset && BTN_P[b.preset]) ? presetButtonHtml(b, d)
+      : '<a href="#" style="' + css(btnStyle(b, d)) + '">' + esc(text) + '</a>';
+    document.body.appendChild(host);
+    try {
+      const a = host.firstElementChild, span = a.querySelector('span');
+      [a, span].forEach(function(el){ if (el){ el.style.fontSize = s.f + 'px'; el.style.whiteSpace = 'nowrap'; } });
+      const pad = nvShadowPad(getComputedStyle(a).boxShadow);
+      if (b.full) host.style.width = (NV_DOC_W - pad * 2) + 'px';   /* 그림자 여백까지 합쳐 본문 폭에 맞춥니다 */
+      const r = a.getBoundingClientRect();
+      const walker = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+      const tn = walker.nextNode();
+      const range = document.createRange(); range.selectNodeContents(tn);
+      const tr = range.getBoundingClientRect();
+      /* 글자가 놓이는 칸(안쪽 여백 안) — 줄 높이가 1 이라 기준선은 이 칸 위에서 (칸 높이 − 글꼴 높이)/2 + 글꼴 위쪽 높이 */
+      const par = tn.parentElement, pr = par.getBoundingClientRect(), pcs = getComputedStyle(par);
+      const px = function(v){ return parseFloat(v) || 0; };
+      const cTop = pr.top + px(pcs.borderTopWidth) + px(pcs.paddingTop);
+      const cH = pr.height - px(pcs.borderTopWidth) - px(pcs.borderBottomWidth) - px(pcs.paddingTop) - px(pcs.paddingBottom);
+      const color = pcs.color;
+      const sr = span ? span.getBoundingClientRect() : null;
+      /* 2. 바탕만 SVG 로 — 크기를 고정하고 글자는 투명하게 */
+      const clone = a.cloneNode(true);
+      clone.removeAttribute('href'); clone.removeAttribute('target'); clone.removeAttribute('rel');
+      Object.assign(clone.style, {width: r.width + 'px', height: r.height + 'px', boxSizing: 'border-box', display: 'block',
+        margin: '0', color: 'transparent', overflow: 'hidden'});
+      const cspan = clone.querySelector('span');
+      if (cspan) Object.assign(cspan.style, {height: sr.height + 'px', boxSizing: 'border-box', color: 'transparent', overflow: 'hidden'});
+      const W = Math.ceil(r.width) + pad * 2, H = Math.ceil(r.height) + pad * 2, K = NV_SHOT_SCALE;
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W * K + '" height="' + H * K + '" viewBox="0 0 ' + W + ' ' + H + '">' +
+        '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '"><div xmlns="http://www.w3.org/1999/xhtml" style="margin:0;padding:' + pad + 'px;">' +
+        new XMLSerializer().serializeToString(clone) + '</div></foreignObject></svg>';
+      return new Promise(function(ok, fail){
+        const img = new Image();
+        img.onload = function(){ ok(img); };
+        img.onerror = function(){ fail(new Error('svg')); };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }).then(function(img){
+        /* 3. 캔버스에 바탕을 깔고 글자를 Pretendard 로 씁니다. 글자 가운데를 편집기에서 잰 자리에 맞춥니다 */
+        const cv = document.createElement('canvas');
+        cv.width = W * K; cv.height = H * K;
+        const g = cv.getContext('2d');
+        g.drawImage(img, 0, 0, W * K, H * K);
+        g.scale(K, K);
+        g.font = font; g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+        const m = g.measureText(text);
+        const A = m.fontBoundingBoxAscent || s.f * 0.93, D = m.fontBoundingBoxDescent || s.f * 0.24;
+        g.fillText(text, tr.left - r.left + pad + tr.width / 2, cTop - r.top + pad + (cH - A - D) / 2 + A);
+        return {src: cv.toDataURL('image/png'), w: W, h: H};
+      });
+    } finally { host.remove(); }
+  });
 }
 
 /* ==================================================================
@@ -6149,7 +6272,7 @@ function utmStatus(r, dirty){
 
 $('#bUtmHook').addEventListener('click', function(){ openUtmHook(); });
 $('#bNaver').addEventListener('click', function(){
-  const base = naverHtml();
+  let base = naverHtml();
   if (!base){ toast('복사할 내용이 없습니다'); return; }
   let r = nvUtm(base), stale = false, hookFailed = false, paint = function(){};
   /* UTM 을 붙여야 하는데 글 주소가 아직 없으면, 원래 주소로 먼저 복사하지 않고 주소를 받은 뒤 복사하게 합니다 */
@@ -6159,16 +6282,22 @@ $('#bNaver').addEventListener('click', function(){
   const ph = all.filter(function(b){ return b.type === 'image' && !(b.mode === 'url' && b.url); }).length;
   const nToggle = all.filter(function(b){ return b.type === 'toggle'; }).length;
   const nested = all.some(function(b){ return (b.type === 'ul' || b.type === 'ol') && /<(ul|ol)\b/i.test(b.html || ''); });
+  const nBtn = all.filter(function(b){ return b.type === 'button' && String(b.text || '').trim(); }).length;
   const okMsg = function(){
     return '<div class="okbox"><b>본문을 복사했습니다' + (r.ready ? ' (링크 UTM 포함)' : '') + '.</b> 네이버 글쓰기 본문에 바로 붙여넣으면 됩니다.</div>';
   };
-  (wait ? Promise.resolve(null) : nvCopy(r.html, r.text)).then(function(ok){
+  /* 버튼 그림은 복사 직전에 그립니다(nvFill). 같은 모양은 한 번만 그려 두므로 [본문 복사]를 다시 누를 땐 바로 됩니다 */
+  (wait ? Promise.resolve(null) : nvFill(r.html).then(function(h){ return nvCopy(h, r.text); })).then(function(ok){
     let msg = ok === null
       ? '<div class="warnbox"><b>아직 복사하지 않았습니다.</b> 아래 상자에 <b>홈페이지 글 주소</b>를 넣고 <b>[본문 복사]</b>를 눌러 주세요. ' +
         'UTM 없이 복사하려면 체크를 끄고 누르면 됩니다.</div>'
       : ok ? okMsg()
       : '<div class="warnbox"><b>자동 복사가 막혔습니다.</b> 아래 <b>[본문 복사]</b>를 눌러 주세요.</div>';
     msg = '<div id="nvTop">' + msg + '</div>' + utmBoxHtml(r);
+    if (nBtn) msg += '<label class="chk" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;font-size:13px;line-height:1.5">' +
+      '<input type="checkbox" id="nvBtnImg"' + (nvBtnImgOn() ? ' checked' : '') + ' style="margin-top:3px">' +
+      '<span><b>버튼 ' + nBtn + '개를 그림으로 넣기</b> — 편집기에서 보이는 버튼 모양 그대로 들어가고, 링크는 그림에 걸립니다. ' +
+      '끄면 굵은 글씨 링크로 들어갑니다.</span></label>';
     if (ph) msg += '<div class="warnbox"><b>사진 자리 ' + ph + '개</b>는 빨간 <b>[사진 자리: 파일명]</b> 글자로 들어갑니다. ' +
       '네이버에서 그 글자를 지우고 같은 자리에 사진을 올려 주세요.</div>';
     const notes = [];
@@ -6181,7 +6310,7 @@ $('#bNaver').addEventListener('click', function(){
       body: msg +
         '<ol class="steps" style="margin-bottom:12px">' +
         '<li>네이버 블로그 <b>글쓰기</b>를 열고 본문 첫 줄을 클릭합니다.</li>' +
-        '<li><b>⌘V</b>로 붙여넣습니다. 사진·캡션·표·유튜브와 맨 끝 <b>저작권 안내</b>까지 함께 들어갑니다.</li>' +
+        '<li><b>⌘V</b>로 붙여넣습니다. 사진·캡션·표·유튜브·버튼과 맨 끝 <b>저작권 안내</b>까지 함께 들어갑니다.</li>' +
         '<li>제목은 <b>[제목 복사]</b>를 눌러 네이버 제목 칸에 따로 붙여넣습니다.</li>' +
         '<li>콜아웃은 색 있는 1칸 표로 들어갑니다. 훑어본 뒤 임시저장하세요.</li>' +
         '<li>UTM을 붙였다면 <b>[시트용 행 복사]</b>를 누르고, UTM 세팅 시트 맨 아래 빈 줄의 <b>A열</b>을 클릭해 붙여넣습니다(랜딩 하나에 한 줄).</li></ol>' +
@@ -6220,7 +6349,7 @@ $('#bNaver').addEventListener('click', function(){
           return false;
         }},
         {label:'본문 복사', pri:true, close:false, act:function(m){
-          nvCopy(r.html, r.text).then(function(ok2){
+          nvFill(r.html).then(function(h){ return nvCopy(h, r.text); }).then(function(ok2){
             toast(ok2 ? '본문을 복사했습니다' + (r.ready ? ' · 링크 UTM 포함' : '') : '복사하지 못했습니다');
             if (ok2){ stale = false; paint(false); $('#nvTop', m).innerHTML = okMsg(); }
           });
@@ -6240,6 +6369,11 @@ $('#bNaver').addEventListener('click', function(){
         $('#utmHook', m).addEventListener('click', function(){ openUtmHook(function(){ $('#bNaver').click(); }); });
         $('#utmOn', m).addEventListener('change', function(){ r.u.on = this.checked; $('#utmBody', m).hidden = !this.checked; redo(true); });
         $('#utmCh', m).addEventListener('change', function(){ r.u.ch = this.value; redo(true); });
+        const bi = $('#nvBtnImg', m);
+        if (bi) bi.addEventListener('change', function(){
+          nvBtnImgSet(this.checked); base = naverHtml(); redo(false);
+          if (this.checked) nvFill(base);   /* 미리 그려 두면 [본문 복사]가 바로 됩니다 */
+        });
         $('#utmHome', m).addEventListener('input', function(){ r.u.home = this.value.trim(); redo(true); });
         $('#utmCamp', m).addEventListener('input', function(){ r.u.campaign = this.value.trim(); redo(true); });
         /* utm_content 를 고치면 원고에 랜딩별로 기억합니다. 자동 값과 같거나 비우면 자동으로 돌아갑니다 */
