@@ -5777,8 +5777,11 @@ function nvCopy(html, text){
 const NV_BTN_PREF = 'sweetspot-editor-nv-btnimg';
 const NV_DOC_W = 693;          /* 네이버 글 본문 폭 — 꽉 찬 버튼의 너비 */
 const NV_SHOT_SCALE = 2;
+/* 2026-12-03 시험: 네이버는 data URI 그림을 '허용하지 않는 형식'으로 거절하고, https 주소 그림은 링크·width 까지 받는다.
+   그림을 공개 주소에 올리는 길이 생길 때까지 끕니다(끄면 버튼은 굵은 링크) */
+const NV_BTN_IMG_READY = false;
 const nvBtnIds = {}, nvBtnSpecs = [], nvShotP = {}, nvShotV = {};
-function nvBtnImgOn(){ try { return localStorage.getItem(NV_BTN_PREF) !== '0'; } catch(e){ return true; } }
+function nvBtnImgOn(){ if (!NV_BTN_IMG_READY) return false; try { return localStorage.getItem(NV_BTN_PREF) !== '0'; } catch(e){ return true; } }
 function nvBtnImgSet(on){ try { localStorage.setItem(NV_BTN_PREF, on ? '1' : '0'); } catch(e){} }
 /* 모양이 같은 버튼은 한 번만 그립니다. 브랜드 색이 바뀌면 다시 그립니다 */
 function nvBtnId(b, fallback){
@@ -6294,7 +6297,7 @@ $('#bNaver').addEventListener('click', function(){
       : ok ? okMsg()
       : '<div class="warnbox"><b>자동 복사가 막혔습니다.</b> 아래 <b>[본문 복사]</b>를 눌러 주세요.</div>';
     msg = '<div id="nvTop">' + msg + '</div>' + utmBoxHtml(r);
-    if (nBtn) msg += '<label class="chk" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;font-size:13px;line-height:1.5">' +
+    if (nBtn && NV_BTN_IMG_READY) msg += '<label class="chk" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;font-size:13px;line-height:1.5">' +
       '<input type="checkbox" id="nvBtnImg"' + (nvBtnImgOn() ? ' checked' : '') + ' style="margin-top:3px">' +
       '<span><b>버튼 ' + nBtn + '개를 그림으로 넣기</b> — 편집기에서 보이는 버튼 모양 그대로 들어가고, 링크는 그림에 걸립니다. ' +
       '끄면 굵은 글씨 링크로 들어갑니다.</span></label>';
