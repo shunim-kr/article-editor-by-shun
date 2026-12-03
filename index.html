@@ -5840,6 +5840,8 @@ function nvImgErr(e){
     : e === 'share' ? '회사 구글 설정이 \'링크가 있는 모든 사용자\' 공개를 막아 버튼 그림을 공개하지 못했습니다'
     : e === 'some' ? '버튼 그림 일부를 올리지 못했습니다'
     : e === 'hash' ? '이 브라우저에서는 버튼 그림을 올릴 수 없습니다(Chrome 권장)'
+    : e === 'drive' ? 'Apps Script에 드라이브 서비스가 켜져 있지 않습니다. 사이드바 <b>UTM 시트 기록 → 시트 연결 설정</b>의 appsscript.json 으로 바꿔 주세요'
+    : /auth\/drive|권한|permission/i.test(e) ? 'Apps Script에서 드라이브 권한을 아직 허용하지 않았습니다. 그 프로젝트 편집 화면에서 <b>doPost → ▷ 실행 → 권한 검토 → 허용</b>을 눌러 주세요'
     : hookErr({error: e}).replace('기록하지 못했습니다', '버튼 그림을 올리지 못했습니다');
 }
 /* 복사 직전에 자리(nvbtn:N)를 실제 그림 주소로 바꿉니다. 그리거나 올리지 못한 버튼은 굵은 링크 글자로 */
@@ -6079,6 +6081,8 @@ const UTM_GS = String.raw`/* 스위트스팟 아티클 편집기 → UTM 세팅 
    - 네이버 복사 때 버튼 그림(PNG)도 받아 내 드라이브의 '아티클 편집기 버튼 그림 (네이버용)' 폴더에 저장하고
      '링크가 있는 모든 사용자' 보기로 공개합니다. 네이버는 인터넷 주소가 있는 그림만 받기 때문입니다.
      파일 이름은 그림 내용의 지문(SHA-256)이라 같은 버튼은 한 번만 저장됩니다.
+     드라이브는 고급 서비스(Drive API v3)와 좁은 권한(drive.file)으로 씁니다 — 이 스크립트가 만든 파일만 보고 만질 수 있습니다.
+     그래서 프로젝트의 appsscript.json 도 편집기가 주는 내용으로 바꿔야 합니다.
    이 코드는 편집기가 만들었습니다. */
 var SHEET_ID = '%SHEET%';
 var TAB = 'UTM빌더';
@@ -6179,39 +6183,53 @@ function editorUtmText_(s) {
 /* 버튼 그림: [{name: '<지문 32자리>.png', data: base64}] → {ok, ids: {name: 드라이브 파일 ID}} */
 function editorImgs_(list) {
   if (!Array.isArray(list) || !list.length || list.length > 20) return {ok: false, error: 'empty'};
+  if (typeof Drive === 'undefined' || !Drive.Files || !Drive.Permissions) return {ok: false, error: 'drive'};
   var folder = editorImgFolder_(), ids = {};
   for (var i = 0; i < list.length; i++) {
     var it = list[i] || {}, name = String(it.name || '');
     if (!/^[0-9a-f]{32}\.png$/.test(name) || typeof it.data !== 'string' || it.data.length > 3000000) continue;
-    var found = folder.getFilesByName(name), file = null;
-    if (found.hasNext()) file = found.next();
-    else {
+    var file = (Drive.Files.list({q: "name = '" + name + "' and '" + folder + "' in parents and trashed = false",
+      fields: 'files(id,shared)', pageSize: 1}).files || [])[0];
+    if (!file) {
       var bytes = Utilities.base64Decode(it.data);
       if (bytes.length < 8 || bytes[0] !== -119 || bytes[1] !== 80 || bytes[2] !== 78 || bytes[3] !== 71) continue;   /* PNG 인지 */
       if (editorHex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes)).slice(0, 32) + '.png' !== name) continue;
-      file = folder.createFile(Utilities.newBlob(bytes, 'image/png', name));
+      file = Drive.Files.create({name: name, parents: [folder], mimeType: 'image/png'},
+        Utilities.newBlob(bytes, 'image/png', name), {fields: 'id,shared'});
     }
-    try {
-      if (file.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    } catch (err) { return {ok: false, error: 'share'}; }
-    ids[name] = file.getId();
+    if (!file.shared) {
+      try { Drive.Permissions.create({type: 'anyone', role: 'reader'}, file.id); }
+      catch (err) { return {ok: false, error: 'share'}; }
+    }
+    ids[name] = file.id;
   }
   return {ok: true, ids: ids};
 }
 
+/* 그림 폴더 ID. 처음이거나 폴더를 휴지통에 넣었으면 새로 만듭니다 */
 function editorImgFolder_() {
   var p = PropertiesService.getScriptProperties(), id = p.getProperty('EDITOR_IMG_FOLDER');
   if (id) {
-    try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (err) {}
+    try { if (!Drive.Files.get(id, {fields: 'id,trashed'}).trashed) return id; } catch (err) {}
   }
-  var made = DriveApp.createFolder(IMG_FOLDER);
-  p.setProperty('EDITOR_IMG_FOLDER', made.getId());
-  return made;
+  var made = Drive.Files.create({name: IMG_FOLDER, mimeType: 'application/vnd.google-apps.folder'}, null, {fields: 'id'});
+  p.setProperty('EDITOR_IMG_FOLDER', made.id);
+  return made.id;
 }
 
 function editorHex_(bytes) {
   return bytes.map(function (x) { return ('0' + (x & 255).toString(16)).slice(-2); }).join('');
 }`;
+/* 프로젝트 설정 파일. 권한을 시트 + '이 스크립트가 만든 드라이브 파일만'(drive.file)으로 좁히고 드라이브 고급 서비스를 켭니다.
+   드라이브 전체 권한(auth/drive)은 회사 계정에서 승인 오류가 났습니다(2026-12-03). */
+const UTM_MANIFEST = JSON.stringify({
+  timeZone: 'Asia/Seoul',
+  dependencies: {enabledAdvancedServices: [{userSymbol: 'Drive', serviceId: 'drive', version: 'v3'}]},
+  oauthScopes: ['https://www.googleapis.com/auth/spreadsheets', 'https://www.googleapis.com/auth/drive.file'],
+  webapp: {executeAs: 'USER_DEPLOYING', access: 'ANYONE_ANONYMOUS'},
+  exceptionLogging: 'STACKDRIVER',
+  runtimeVersion: 'V8'
+}, null, 2);
 let hookMem = null;
 function hookGet(){
   try { const s = localStorage.getItem(UTM_HOOK); if (s) return JSON.parse(s) || {}; } catch(e){}
@@ -6269,14 +6287,19 @@ function openUtmHook(back){
         esc(h.sheet ? 'https://docs.google.com/spreadsheets/d/' + h.sheet + '/edit' : '') + '"></li>' +
       '<li><button class="btn sm" id="hkCode">Apps Script 코드 복사</button> → <b>script.google.com</b>에서 <b>새 프로젝트</b>를 만들고, 있던 내용을 지운 뒤 붙여넣고 저장합니다. ' +
         '시트에 이미 있는 Apps Script는 건드리지 않습니다.</li>' +
+      '<li>왼쪽 톱니(<b>프로젝트 설정</b>) → <b>\'appsscript.json\' 매니페스트 파일을 편집기에 표시</b>를 켭니다. 편집기로 돌아와 <b>appsscript.json</b>을 열고 ' +
+        '<button class="btn sm" id="hkMan">appsscript.json 복사</button>한 내용으로 통째로 바꾼 뒤 저장합니다. ' +
+        '드라이브 권한을 \'이 스크립트가 만든 파일만\'으로 좁히는 설정입니다.</li>' +
       '<li>오른쪽 위 <b>배포 → 새 배포</b> → 유형 <b>웹 앱</b> → 다음 사용자 인증 정보로 실행: <b>나</b> · 액세스 권한: <b>모든 사용자</b> → <b>배포</b>.</li>' +
-      '<li>액세스 승인에서 본인 계정을 고르고 <b>허용</b>합니다(시트와 드라이브 권한 — 드라이브는 네이버용 버튼 그림을 올리는 데 씁니다). "확인되지 않은 앱" 안내가 나오면 <b>고급 → 프로젝트로 이동</b>을 누릅니다(직접 만든 스크립트라서 나오는 안내입니다).</li>' +
+      '<li>액세스 승인에서 본인 계정을 고르고 <b>허용</b>합니다(시트, 그리고 이 스크립트가 만든 드라이브 파일만 — 드라이브는 네이버용 버튼 그림을 올리는 데 씁니다). "확인되지 않은 앱" 안내가 나오면 <b>고급 → 프로젝트로 이동</b>을 누릅니다(직접 만든 스크립트라서 나오는 안내입니다). ' +
+        '배포 때 승인 창이 안 떴다면 편집 화면 위쪽에서 <b>doPost</b>를 고르고 <b>▷ 실행</b>을 누르면 뜹니다(실행 결과의 오류는 무시해도 됩니다).</li>' +
       '<li>나온 <b>웹 앱 URL</b>을 위 칸에 붙여넣고 <b>[연결 확인]</b>을 누릅니다.</li>' +
       '<li>팀원에게는 <b>[팀원용 연결 주소 복사]</b>로 복사한 주소를 슬랙 DM으로 보내 주세요. 이 주소가 있으면 누구나 시트에 줄을 더할 수 있으니 공개 채널에는 올리지 마세요.</li>' +
       '</ol>' +
       '<p class="d" style="margin-top:8px">액세스 권한에 \'모든 사용자\'가 없으면 회사 설정으로 막힌 것입니다. 그때는 자동 기록 대신 <b>[시트용 행 복사]</b>로 붙여넣어 주세요.</p>' +
-      '<p class="d" style="margin-top:8px"><b>코드가 바뀌었을 때</b>(2026-12-03 버튼 그림 추가 등): 2번처럼 코드를 복사해 그 프로젝트에 <b>바꿔 붙이고</b> 저장한 뒤, ' +
-      '<b>배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포</b>. 웹 앱 주소와 연결 암호는 그대로라 팀원은 할 일이 없습니다. 새 권한을 물으면 허용합니다.</p>' +
+      '<p class="d" style="margin-top:8px"><b>코드가 바뀌었을 때</b>(2026-12-03 버튼 그림 추가 등): 2·3번처럼 코드와 appsscript.json을 복사해 그 프로젝트에 <b>바꿔 붙이고</b> 저장한 뒤, ' +
+      '<b>배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포</b>. 웹 앱 주소와 연결 암호는 그대로라 팀원은 할 일이 없습니다. ' +
+      '그다음 <b>doPost → ▷ 실행</b>으로 새 권한을 허용합니다.</p>' +
       '</details>',
     note: '연결 정보는 이 브라우저에만 저장됩니다',
     buttons: [
@@ -6313,6 +6336,9 @@ function openUtmHook(back){
         plainCopy(UTM_GS.replace('%SHEET%', id)).then(function(ok){
           toast(ok ? 'Apps Script 코드를 복사했습니다' : '복사하지 못했습니다');
         });
+      });
+      $('#hkMan', m).addEventListener('click', function(){
+        plainCopy(UTM_MANIFEST).then(function(ok){ toast(ok ? 'appsscript.json 내용을 복사했습니다' : '복사하지 못했습니다'); });
       });
       $('#hkShare', m).addEventListener('click', function(){
         const x = hookGet();
