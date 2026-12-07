@@ -119,7 +119,7 @@ footer{margin-top:4px;color:var(--mute);font-size:12px;text-align:center}
   <ol class="steps">
     <li><span class="st">Chrome으로 열기</span>받은 편집기 링크(또는 파일)를 <b>Chrome</b>으로 엽니다. 쓰는 글은 자동 저장됩니다.</li>
     <li><span class="st">쓰기</span>왼쪽 <span class="ui">문서 정보</span>에 제목·키워드를 넣고, 가운데 흰 화면에 본문을 씁니다.</li>
-    <li><span class="st">복사</span>오른쪽 위 <span class="ui">HTML 복사</span> → 창에서 <span class="ui">복사</span>. 아임웹이 아닌 곳에 붙일 때는 <span class="ui">외부용 HTML</span> — 끝에 저작권 안내가 붙습니다.</li>
+    <li><span class="st">복사</span>오른쪽 위 <span class="ui">HTML 복사</span> → 창에서 <span class="ui">복사</span>. 아임웹이 아닌 곳(네이버 블로그·오픈애즈)에 올릴 때는 <span class="ui">외부용 공유</span> — 끝에 저작권 안내가 붙습니다.</li>
     <li><span class="st">붙여넣기</span>올릴 곳의 HTML 입력 칸을 <b>전부 지우고</b> 붙여넣습니다. 아임웹은 글쓰기 툴바 <span class="ui">코드보기 &lt;/&gt;</span>를 켜고 붙인 뒤 다시 끕니다.</li>
     <li><span class="st">원고 보관</span>편집기 위 <span class="ui">저장</span>을 눌러 원고 파일(.json)을 내려받아 둡니다.</li>
   </ol>
@@ -237,15 +237,16 @@ footer{margin-top:4px;color:var(--mute);font-size:12px;text-align:center}
     <p class="dim">잘못 불러와도 <span class="k">⌘Z</span>로 되돌릴 수 있습니다.</p>
   </section>
   <section class="card">
-    <h2><span class="n">10</span>네이버 블로그에 올리기</h2>
-    <p>네이버는 HTML 코드를 받지 않지만, 서식째 복사한 글은 받습니다.</p>
+    <h2><span class="n">10</span>외부에 올리기 (네이버 블로그·오픈애즈)</h2>
+    <p>편집기 위 <span class="ui">외부용 공유</span>를 누르고 창 맨 위 <b>올릴 곳</b>에서 채널을 고르면, 그곳에 맞게 바로 복사됩니다. 고른 채널은 원고에 기억됩니다. 어느 쪽이든 맨 끝에 저작권 안내가 붙습니다.</p>
     <ul>
-      <li>편집기 위 <span class="ui">네이버 복사</span>를 누르면 본문이 바로 복사됩니다. 맨 끝에 저작권 안내가 붙습니다</li>
+      <li><b>오픈애즈</b>: HTML 코드로 복사됩니다(예전 외부용 HTML과 같음). 오픈애즈 글쓰기를 HTML(코드) 입력으로 바꾸고 <span class="k">⌘V</span>. 링크 UTM은 <code>openads</code> · <code>openads_글번호_랜딩</code></li>
+      <li><b>네이버 블로그</b>: 네이버는 HTML 코드를 받지 않지만, 서식째 복사한 글은 받습니다. 올릴 곳을 <b>네이버 블로그</b>로 두면 본문이 바로 복사됩니다</li>
       <li>네이버 블로그 <b>글쓰기</b>를 열고 본문 첫 줄을 클릭한 뒤 <span class="k">⌘V</span></li>
       <li>창의 <span class="ui">제목 복사</span>로 제목을 따로 복사해 네이버 제목 칸에 붙여넣기</li>
       <li><b>링크 UTM</b>: 스위트스팟·팝가로 가는 링크에만 자동으로 붙습니다. 처음 한 번 창에 <b>홈페이지 글 주소</b>(또는 글 번호)를 넣으면 원고에 저장됩니다.
-        규칙은 UTM 세팅 시트와 같습니다(<code>blog</code> · <code>owned</code> · <code>lead_글번호</code> · <code>naverblog_글번호_랜딩</code>). 랜딩별 utm_content는 고칠 수 있고, 바꾼 뒤엔 <span class="ui">본문 복사</span>를 다시 누릅니다</li>
-      <li><span class="ui">시트에 기록</span> → UTM 세팅 시트 맨 아래에 랜딩 하나에 한 줄씩 바로 들어갑니다(주·utm_id·UTM 함수는 윗줄 수식, 이미 있는 링크는 건너뜀). 연결 전이거나 실패하면 <span class="ui">시트용 행 복사</span>로 바뀌니 시트 맨 아래 빈 줄의 A열에 붙여넣기. 브런치는 채널을 바꾸면 됩니다</li>
+        규칙은 UTM 세팅 시트와 같습니다(네이버 <code>blog</code> · <code>owned</code> · <code>lead_글번호</code> · <code>naverblog_글번호_랜딩</code>). 랜딩별 utm_content는 채널마다 고칠 수 있고, 바꾼 뒤엔 <span class="ui">본문 복사</span>를 다시 누릅니다</li>
+      <li><span class="ui">시트에 기록</span> → UTM 세팅 시트 맨 아래에 랜딩 하나에 한 줄씩 바로 들어갑니다(주·utm_id·UTM 함수는 윗줄 수식, 이미 있는 링크는 건너뜀). 연결 전이거나 실패하면 <span class="ui">시트용 행 복사</span>로 바뀌니 시트 맨 아래 빈 줄의 A열에 붙여넣기</li>
       <li><b>시트 연결(한 번만)</b>: UTM 상자의 <span class="ui">연결하기</span>. 팀원은 받은 연결 주소를 붙여넣고 <span class="ui">연결 확인</span>.
         처음 설정하는 사람은 창의 순서대로 Apps Script 코드를 script.google.com 새 프로젝트에 붙여넣고, appsscript.json 도 창에서 복사한 내용으로 바꾼 뒤 <b>웹 앱(실행: 나 · 액세스: 모든 사용자)</b>으로 배포합니다. 연결 주소는 DM으로만 공유하세요. 이 연결로 네이버용 버튼 그림도 드라이브에 올립니다</li>
     </ul>
