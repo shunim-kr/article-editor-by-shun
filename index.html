@@ -1800,7 +1800,18 @@ function copyrightHtml(){
     '<p style="' + css({'font-family':FONT, 'font-size':'13px', 'line-height':1.7, color:'#9ca3af', margin:'0'}) + '">' +
       esc(COPYRIGHT_TEXT) + '</p></div>';
 }
-function exportHtmlExternal(){ return exportHtml() + '\n\n' + copyrightHtml(); }
+function exportHtmlExternal(){ return extLinkColor(exportHtml()) + '\n\n' + copyrightHtml(); }
+/* 외부 사이트 CSS 가 링크 글자색을 !important 로 덮는 경우가 있습니다.
+   오픈애즈(2026-12-08 확인): common.css 의 a{color:inherit !important}, 본문 pre-line a{color:파랑 !important}
+   → 버튼 흰 글자가 본문색(검정)으로 바뀌어 안 보였습니다. 글 안에 적은 !important 는 사이트 CSS 의 !important 보다 앞서므로,
+   외부용 HTML 에서만 링크(<a>)의 color 에 !important 를 붙입니다. 아임웹용 'HTML 복사'는 그대로. 불러오기 때는 다시 뺍니다. */
+function extLinkColor(html){
+  return html.replace(/<a\b[^>]*>/g, function(tag){
+    return tag.replace(/(\sstyle=")([^"]*)"/, function(m, a, st){
+      return a + st.replace(/(^|;)(\s*color\s*:\s*[^;!]*?)\s*(?=;|$)/gi, '$1$2 !important') + '"';
+    });
+  });
+}
 
 /* ==================================================================
    렌더링
@@ -7328,6 +7339,10 @@ function importHtml(html){
   box.innerHTML = String(html || '')
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '');
+  /* 외부용 HTML 이 링크 색에 붙인 !important(extLinkColor)는 빼고 읽습니다. 색을 정규식으로 읽는 곳이 많아서입니다 */
+  box.querySelectorAll('[style*="important"]').forEach(function(el){
+    el.setAttribute('style', el.getAttribute('style').replace(/\s*!\s*important/gi, ''));
+  });
   /* 외부용 HTML 이 붙인 저작권 안내는 원고가 아니므로 빼고 가져옵니다(다시 내보낼 때 두 번 붙지 않게).
      묶음째 남았으면 묶음을, 문단만 남았으면 두 문단을 각각 뺍니다. */
   Array.from(box.querySelectorAll('div,p,section,footer')).forEach(function(el){
