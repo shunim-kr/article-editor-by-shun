@@ -1801,15 +1801,38 @@ function copyrightHtml(){
       esc(COPYRIGHT_TEXT) + '</p></div>';
 }
 function exportHtmlExternal(){ return extLinkColor(exportHtml()) + '\n\n' + copyrightHtml(); }
-/* 외부 사이트 CSS 가 링크 글자색을 !important 로 덮는 경우가 있습니다.
+/* 외부 사이트 CSS 가 링크(<a>) 글자색을 !important 로 덮는 경우가 있습니다.
    오픈애즈(2026-12-08 확인): common.css 의 a{color:inherit !important}, 본문 pre-line a{color:파랑 !important}
-   → 버튼 흰 글자가 본문색(검정)으로 바뀌어 안 보였습니다. 글 안에 적은 !important 는 사이트 CSS 의 !important 보다 앞서므로,
-   외부용 HTML 에서만 링크(<a>)의 color 에 !important 를 붙입니다. 아임웹용 'HTML 복사'는 그대로. 불러오기 때는 다시 뺍니다. */
+   → 버튼 흰 글자가 파랑·검정으로 바뀌어 안 보였습니다. 글 안에 !important 를 적어 맞서 봤지만(c0df954)
+   오픈애즈는 저장할 때 !important 를 지웁니다(발행본 contsId=21563 확인).
+   그래서 외부용 HTML 에서만 링크 안 글자를 <span style="color:…"> 로 한 겹 감쌉니다. 사이트 규칙은 a 에만 걸려 span 색은 그대로 보입니다.
+   글자 링크(color:inherit)는 위로 올라가며 처음 만나는 글자색을 씁니다. 밑줄 색은 밑줄을 건 요소의 글자색이라 밑줄도 span 으로 옮깁니다.
+   테두리 버튼처럼 안쪽 span 이 이미 색을 가진 링크는 그대로 둡니다. 아임웹용 'HTML 복사'는 그대로. 불러오기 때는 span 을 다시 풉니다.
+   색은 DOM 으로 읽되, 글은 문자열에 span 만 끼워 넣습니다(DOM 을 다시 글로 바꾸면 <tbody> 가 생기는 등 다른 곳도 바뀝니다). */
 function extLinkColor(html){
-  return html.replace(/<a\b[^>]*>/g, function(tag){
-    return tag.replace(/(\sstyle=")([^"]*)"/, function(m, a, st){
-      return a + st.replace(/(^|;)(\s*color\s*:\s*[^;!]*?)\s*(?=;|$)/gi, '$1$2 !important') + '"';
-    });
+  const RE = /(<a\b[^>]*>)([\s\S]*?)(<\/a>)/g;
+  const t = document.createElement('template');
+  t.innerHTML = html;
+  const colorOf = function(el){
+    const m = (el.getAttribute('style') || '').match(/(?:^|;)\s*color\s*:\s*([^;!]+)/i);
+    const c = m ? m[1].trim() : '';
+    return /^(inherit|initial|unset|currentcolor)$/i.test(c) ? '' : c;
+  };
+  const plan = Array.from(t.content.querySelectorAll('a')).map(function(a){
+    if (!a.textContent.trim()) return null;
+    const kids = Array.from(a.childNodes).filter(function(n){ return n.nodeType !== 3 || n.nodeValue.trim(); });
+    if (kids.length === 1 && kids[0].nodeName === 'SPAN' && colorOf(kids[0])) return null;
+    let c = '';
+    for (let el = a; el && !c; el = el.parentElement) c = colorOf(el);
+    return c ? {c:c, under:/text-decoration\s*:\s*underline/i.test(a.getAttribute('style') || '')} : null;
+  });
+  if ((html.match(RE) || []).length !== plan.length) return html;   /* 짝이 안 맞으면 손대지 않습니다 */
+  let i = 0;
+  return html.replace(RE, function(m, open, inner, close){
+    const p = plan[i++];
+    if (!p) return m;
+    if (p.under) open = open.replace(/text-decoration\s*:\s*underline/i, 'text-decoration:none');
+    return open + '<span style="color:' + esc(p.c) + ';' + (p.under ? 'text-decoration:underline;' : '') + '">' + inner + '</span>' + close;
   });
 }
 
@@ -7339,9 +7362,24 @@ function importHtml(html){
   box.innerHTML = String(html || '')
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '');
-  /* 외부용 HTML 이 링크 색에 붙인 !important(extLinkColor)는 빼고 읽습니다. 색을 정규식으로 읽는 곳이 많아서입니다 */
+  /* 예전 외부용 HTML(c0df954)이 링크 색에 붙인 !important 는 빼고 읽습니다. 색을 정규식으로 읽는 곳이 많아서입니다 */
   box.querySelectorAll('[style*="important"]').forEach(function(el){
     el.setAttribute('style', el.getAttribute('style').replace(/\s*!\s*important/gi, ''));
+  });
+  /* 외부용 HTML 이 링크 안에 씌운 색 span(extLinkColor)도 풉니다. 버튼은 a 와 색이 같고,
+     글자 링크는 a 가 밑줄 없음·span 이 밑줄입니다. 사용자가 링크 글자에 직접 준 색 span 은 이 둘에 안 맞아 남습니다 */
+  box.querySelectorAll('a > span').forEach(function(sp){
+    const a = sp.parentNode;
+    const ss = (sp.getAttribute('style') || '').replace(/\s/g, '').toLowerCase();
+    const as = (a.getAttribute('style') || '').replace(/\s/g, '').toLowerCase();
+    const m = ss.match(/^color:([^;]+);(text-decoration:underline;)?$/);
+    if (!m) return;
+    if (Array.from(a.childNodes).some(function(n){ return n !== sp && (n.nodeType !== 3 || n.nodeValue.trim()); })) return;
+    const ac = as.match(/(?:^|;)color:([^;]+)/);
+    const ext = m[2] ? /text-decoration:none/.test(as) : (ac && ac[1] === m[1]);
+    if (!ext) return;
+    while (sp.firstChild) a.insertBefore(sp.firstChild, sp);
+    sp.remove();
   });
   /* 외부용 HTML 이 붙인 저작권 안내는 원고가 아니므로 빼고 가져옵니다(다시 내보낼 때 두 번 붙지 않게).
      묶음째 남았으면 묶음을, 문단만 남았으면 두 문단을 각각 뺍니다. */
