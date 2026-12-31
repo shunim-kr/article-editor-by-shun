@@ -537,6 +537,12 @@ body:not(.nt) #nt,body.nt #body,body.nt #topbar .btn,body.nt #selnote{display:no
 .nt-shapes button.on{background:var(--accent-soft);color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
 .nt-shapes .i{width:22px;height:22px}
 #ntTip{color:var(--orange);font-weight:500}
+.nt-sty{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.nt-sty button{border:0;border-radius:10px;background:var(--fill);padding:7px 2px;font-size:11.5px;font-weight:500;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px}
+.nt-sty button:hover{background:var(--fill2)}
+.nt-sty button.on{background:var(--accent-soft);color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
+.nt-sty i{font-style:normal;font-size:15px;line-height:1.3}
+.nt-sty .b{font-weight:800}.nt-sty .i{font-style:italic}.nt-sty .u{text-decoration:underline}.nt-sty .s{text-decoration:line-through}
 .nt-ths{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .nt-th{position:relative;width:62px;height:46px}
 .nt-th img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
@@ -8251,15 +8257,23 @@ const AN_CH_TEXT = {hbar:AN_TEXT.chart, vbar:AN_TEXT.chart, line:'1월 | 120\n2�
 const AN_CAT = ['#0016FF', '#EB6834', '#1BAF7A', '#EDA100', '#E87BA4', '#008300'], AN_REST = '#C9CBD3', AN_TRACK = '#F0F0F3';
 const AN_SUB = {swap:'이번 주 추천', mark:'형광펜'};
 const AN_MULTI = {swap:6, chat:8, check:8, chart:8};      /* 여러 줄로 적는 종류와 최대 줄 수 */
-const AN_PX = {bar:20, ticker:15, button:16, num:54, swap:24, mark:24, chat:16, check:18, chart:15};
+const AN_PX = {bar:20, ticker:20, button:16, num:54, swap:24, mark:24, chat:16, check:18, chart:15};
 const AN_LIM = {w:[60, 1000], h:[24, 1200], fs:[10, 200]};
 const AN_SPEED = {slow:1.5, mid:1, fast:.65};
-const anFont = function(px, wt){ return (wt || 700) + ' ' + px + "px Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Apple Color Emoji','Segoe UI Emoji',sans-serif"; };
+/* 글자 꾸미기 — b.st 에 b(굵게) i(기울임) u(밑줄) s(취소선)를 적습니다. 없으면 굵게.
+   재기와 그리기가 모두 AN_ST 를 보므로, anSpec 과 draw 가 시작할 때 맞춰 둡니다 */
+const AN_STY = [['b','굵게'],['i','기울임'],['u','밑줄'],['s','취소선']];
+let AN_ST = 'b';
+function anSt(b){ const v = typeof b.st === 'string' ? b.st : 'b'; return AN_STY.map(function(x){ return x[0]; }).filter(function(x){ return v.indexOf(x) >= 0; }).join(''); }
+const anHas = function(x){ return AN_ST.indexOf(x) >= 0; };
+/* 기울인 글자는 잰 폭보다 오른쪽으로 조금 더 나옵니다 */
+const anSl = function(px){ return anHas('i') ? px * .2 : 0; };
+const anFont = function(px, wt){ return (anHas('i') ? 'italic ' : '') + (anHas('b') ? wt || 700 : 400) + ' ' + px + "px Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Apple Color Emoji','Segoe UI Emoji',sans-serif"; };
 const AN_CTX = document.createElement('canvas').getContext('2d');
 const anSpecs = new Map(), anImgs = new Map(), anGifs = new Map();
 
 function anNew(kind, extra){
-  return Object.assign({kind:kind, text:AN_TEXT[kind], sub:AN_SUB[kind] || '', fx:(AN_FX[kind] || [['']])[0][0], speed:'mid', loop:'inf', bg:'', fg:'', w:0, h:0, fs:0, photos:[], ratio:'3:2', note:'', hi:'none'}, extra || {});
+  return Object.assign({kind:kind, text:AN_TEXT[kind], sub:AN_SUB[kind] || '', fx:(AN_FX[kind] || [['']])[0][0], speed:'mid', loop:'inf', st:'b', bg:'', fg:'', w:0, h:0, fs:0, photos:[], ratio:'3:2', note:'', hi:'none'}, extra || {});
 }
 function anKind(b){ return AN_KIND[b.kind] ? b.kind : 'bar'; }
 function anFx(b){ const l = AN_FX[anKind(b)]; return !l ? '' : (l.some(function(x){ return x[0] === b.fx; }) ? b.fx : l[0][0]); }
@@ -8276,7 +8290,7 @@ function anReady(b){ return anKind(b) === 'photo' ? anPhotos(b).length > 0 : !!a
 function anDim(b, k){ const v = Math.round(+b[k]); return v > 0 ? Math.max(AN_LIM[k][0], Math.min(AN_LIM[k][1], v)) : 0; }
 function anSig(b){
   const c = anColors(b), k = anKind(b);
-  return [k, k === 'photo' ? '' : b.text, b.sub || '', k === 'chart' ? (b.note || '') + '|' + (b.hi || '') : '', anFx(b), b.speed, b.loop, c.bg, c.fg, anDim(b, 'w'), anDim(b, 'h'), anDim(b, 'fs'),
+  return [k, k === 'photo' ? '' : anSt(b) + '|' + b.text, b.sub || '', k === 'chart' ? (b.note || '') + '|' + (b.hi || '') : '', anFx(b), b.speed, b.loop, c.bg, c.fg, anDim(b, 'w'), anDim(b, 'h'), anDim(b, 'fs'),
     k === 'photo' ? anPhotos(b).map(function(p){ return p.id; }).join() + b.ratio : ''].join('|');
 }
 function anImg(p){
@@ -8289,9 +8303,10 @@ function anSplit(t){
   return Array.from(t);
 }
 function anW(t, px, wt){ AN_CTX.font = anFont(px, wt); return AN_CTX.measureText(t).width; }
-function anFit(t, px, max, wt){ while (px > 8 && anW(t, px, wt) > max) px--; return px; }
+function anFit(t, px, max, wt){ while (px > 8 && anW(t, px, wt) + anSl(px) > max) px--; return px; }
 /* 폭에 맞춰 줄 바꿈 — 띄어쓰기에서 먼저, 한 낱말이 너무 길면 글자에서 */
 function anWrap(t, px, max, wt){
+  max -= anSl(px);
   const out = []; let line = '';
   t.split(' ').forEach(function(word){
     const next = line ? line + ' ' + word : word;
@@ -8304,7 +8319,12 @@ function anWrap(t, px, max, wt){
 }
 const anEase = function(x){ return 1 - Math.pow(1 - x, 3); };
 const an01 = function(x){ return x < 0 ? 0 : x > 1 ? 1 : x; };
-function anSay(g, t, x, y, px, color, al, wt){ g.font = anFont(px, wt); g.fillStyle = color; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.fillText(t, x, y); }
+function anSay(g, t, x, y, px, color, al, wt){ g.font = anFont(px, wt); g.fillStyle = color; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.fillText(t, x, y);
+  if (!t || !(anHas('u') || anHas('s'))) return;
+  const w = g.measureText(t).width, x0 = g.textAlign === 'center' ? x - w / 2 : g.textAlign === 'right' ? x - w : x, h = Math.max(1, px * .07);
+  if (anHas('u')) g.fillRect(x0, y + px * .5, w, h);
+  if (anHas('s')) g.fillRect(x0, y - h / 2, w, h);
+}
 function anRound(g, x, y, w, h, r){ r = Math.max(0, Math.min(r, w / 2, h / 2)); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 /* 빗금 모양 빛이 왼쪽에서 오른쪽으로 한 번 지나갑니다 */
 function anShine(g, x, y, w, h, p){
@@ -8315,7 +8335,7 @@ function anShine(g, x, y, w, h, p){
 }
 /* 정한 크기에 들어갈 때까지 글자를 줄입니다. lay(px) 는 {h: 필요한 세로, wide: 가로로 넘침, …} */
 function anLay(px, h, lay){ const no = function(o){ return o.wide || (h && o.h > h); }; let o = lay(px); while (no(o) && px > 8) o = lay(--px); o.px = px; o.over = !!no(o); return o; }
-function anWide(l, px, max, wt){ return l.some(function(x){ return anW(x, px, wt) > max + .5; }); }
+function anWide(l, px, max, wt){ return l.some(function(x){ return anW(x, px, wt) + anSl(px) > max + .5; }); }
 /* 숫자를 0부터 올라가는 모습으로 — '1,234명' → 앞말·숫자·뒷말 */
 function anCount(t){
   const m = /^(.*?)(\d[\d,]*(?:\.\d+)?)(\D*)$/.exec(t) || /^(.*?)(\d[\d,]*(?:\.\d+)?)(.*)$/.exec(t); if (!m) return null;
@@ -8389,10 +8409,10 @@ function anChart(b, o){
       h = L.side ? Math.max(L.d + 20, L.lh + 20) : L.d + L.lh + px + 20; wide = wide || leg > (L.side ? W - W * .42 - 50 : W - 20); L.min = L.side ? Math.max(L.lh + 8, px * 6) : L.lh + px * 7;
     } else if (sh === 'stack'){
       /* 이름은 띠 아래에 차례로 놓고 자리가 모자라면 줄을 바꿉니다 */
-      let x = 0, y = 0; L.it = rows.map(function(m){ const w = px * 1.15 + anW(m.name, px, 600) + (m.val ? px * .4 + anW(m.val, px) : 0); if (x && x + w > W - 20){ x = 0; y++; } const at = {x:x, y:y}; x += w + px * 1.4; if (w > W - 20) wide = true; return at; });
+      let x = 0, y = 0; L.it = rows.map(function(m){ const w = px * 1.15 + anW(m.name, px, 600) + (m.val ? px * .4 + anW(m.val, px) : 0) + anSl(px); if (x && x + w > W - 20){ x = 0; y++; } const at = {x:x, y:y}; x += w + px * 1.4; if (w > W - 20) wide = true; return at; });
       L.lh = (y + 1) * px * 1.75; L.bar = Math.max(24, px * 3); h = L.bar + px * .9 + L.lh + 16; L.min = L.lh + px * .9 + 16 + 20;
     } else {
-      L.vp = px * 2.6; const vw = anW(rows[0].val, L.vp), nw = anW(rows[0].name, px);
+      L.vp = px * 2.6; const vw = anW(rows[0].val, L.vp) + anSl(L.vp), nw = anW(rows[0].name, px) + anSl(px);
       if (sh === 'gauge'){ L.d = Math.min(W - 24, 360); h = L.d * .555 + px * 1.9 + 4; wide = wide || vw > L.d * .62 || nw > W - 20; L.min = px * 8; }
       else { L.side = W >= px * 20; L.d = L.side ? Math.min(W * .42, 220) : Math.min(W - 20, 220); h = L.side ? L.d + 20 : L.d + px * 6 + 20; wide = wide || Math.max(vw, nw) > (L.side ? W - W * .42 - 50 : W - 20); L.min = L.side ? px * 7 : px * 13; }
     }
@@ -8474,12 +8494,13 @@ function anChart(b, o){
 function anSpec(b){
   const sig = anSig(b), old = anSpecs.get(b.id);
   if (old && old.sig === sig) return old;
+  const st = AN_ST = anSt(b);
   const k = anKind(b), fx = anFx(b), c = anColors(b), v = AN_SPEED[b.speed] || 1, t = anText(b), lines = anLines(b), sub = String(b.sub || '').trim();
   const uw = anDim(b, 'w'), uh = anDim(b, 'h'), want = anDim(b, 'fs') || AN_PX[k], cap = uh ? Math.min(want, Math.floor(uh * .8)) : want;
   const white = function(g, W, H){ g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H); };
   let s, over = false;
   if (k === 'bar'){
-    const W = uw || NL_W, px = anFit(t, cap, W - 36), H = uh || Math.max(64, Math.round(px * 1.6 + 32)), y = H / 2 + 1, parts = anSplit(t), xs = [];
+    const W = uw || NL_W, px = anFit(t, cap, W - 36), H = uh || Math.max(40, Math.round(px * 1.6 + 8)), y = H / 2 + 1, parts = anSplit(t), xs = [];
     let acc = '';
     parts.forEach(function(p){ xs.push(15 + anW(acc, px)); acc += p; });
     const base = function(g){ g.fillStyle = c.bg; g.fillRect(0, 0, W, H); };
@@ -8506,7 +8527,7 @@ function anSpec(b){
       s = {W:W, H:H, px:px, dur:hold + run + 100, step:60, draw:function(g, ms){ base(g); anSay(g, t, 15, y, px, c.fg); anShine(g, 0, 0, W, H, (ms - hold) / run); }};
     }
   } else if (k === 'ticker'){
-    const W = uw || NL_W, px = cap, H = uh || Math.max(44, Math.round(px * 1.6 + 20)), u = Math.round(anW(t, px) + Math.max(56, px * 2)), move = {slow:3, mid:5, fast:8}[b.speed] || 5, n = Math.min(120, Math.max(8, Math.round(u / move)));
+    const W = uw || NL_W, px = cap, H = uh || Math.max(45, Math.round(px * 1.6 + 13)), u = Math.round(anW(t, px) + Math.max(56, px * 2)), move = {slow:3, mid:5, fast:8}[b.speed] || 5, n = Math.min(120, Math.max(8, Math.round(u / move)));
     s = {W:W, H:H, px:px, dur:n * 80, step:80, draw:function(g, ms){
       g.fillStyle = c.bg; g.fillRect(0, 0, W, H);
       for (let x = 15 - u * (ms / (n * 80)) - u; x < W; x += u) anSay(g, t, x, H / 2 + 1, px, c.fg);
@@ -8538,7 +8559,7 @@ function anSpec(b){
   } else if (k === 'swap'){
     /* 앞말은 그대로, 뒤 문구만 위로 굴러가며 바뀝니다 */
     const W = uw || NL_W, gap = sub ? 14 : 0; let px = cap;
-    const wide = function(){ return Math.max.apply(null, lines.map(function(l){ return anW(l, px); })) + (sub ? anW(sub, px) + gap : 0); };
+    const wide = function(){ return Math.max.apply(null, lines.map(function(l){ return anW(l, px); })) + anSl(px) + (sub ? anW(sub, px) + gap : 0); };
     while (px > 8 && wide() > W - 40) px--;
     over = wide() > W - 20;
     const H = uh || Math.max(72, Math.round(px * 1.6 + 36)), x0 = (W - wide()) / 2, x1 = x0 + (sub ? anW(sub, px) + gap : 0), stay = 1500 * v, roll = 420, one = Math.round((stay + roll) / 60) * 60, n = lines.length;
@@ -8630,8 +8651,9 @@ function anSpec(b){
   }
   /* 글자는 선명하게 2배로. 아주 큰 크기는 메모리와 용량 때문에 배율을 낮춥니다 */
   s.sig = sig; s.want = want;
-  s.over = k === 'bar' ? anW(t, s.px) > s.W - 35 : k === 'button' ? anW(t, s.px) > s.W - 59 : k === 'num' ? anW(t, s.px) > s.W - 19 : !!over; s.scale = s.photo ? 1 : Math.max(1, Math.min(2, Math.sqrt(1.5e6 / (s.W * s.H)))); s.loop = b.loop === '3' ? 3 : 0;
+  s.over = k === 'bar' ? anW(t, s.px) + anSl(s.px) > s.W - 35 : k === 'button' ? anW(t, s.px) + anSl(s.px) > s.W - 59 : k === 'num' ? anW(t, s.px) + anSl(s.px) > s.W - 19 : !!over; s.scale = s.photo ? 1 : Math.max(1, Math.min(2, Math.sqrt(1.5e6 / (s.W * s.H)))); s.loop = b.loop === '3' ? 3 : 0;
   s.dur = Math.max(s.step, Math.round(s.dur / s.step) * s.step);
+  const draw = s.draw; s.draw = function(g, ms){ AN_ST = st; draw(g, ms); };
   anSpecs.set(b.id, s);
   return s;
 }
@@ -8716,7 +8738,8 @@ const gifWait = function(){ return new Promise(function(ok){ setTimeout(ok, 0); 
 async function anGif(b){
   const sig = anSig(b);
   if (anGifs.has(sig)) return anGifs.get(sig);
-  try { await document.fonts.load(anFont(20), (b.text || '') + (b.sub || '') + '0123456789'); } catch(e){}
+  AN_ST = anSt(b);
+  try { await Promise.all([700, 600, 500].map(function(w){ return document.fonts.load(anFont(20, w), (b.text || '') + (b.sub || '') + (b.note || '') + '0123456789'); })); } catch(e){}
   await Promise.all(anPhotos(b).map(function(p){ return anImg(p).decode().catch(function(){}); }));
   anSpecs.delete(b.id);                                  /* 글꼴이 늦게 왔을 때 잰 폭을 버립니다 */
   const s = anSpec(b), W = Math.round(s.W * s.scale), H = Math.round(s.H * s.scale), cv = document.createElement('canvas');
@@ -8833,6 +8856,7 @@ function ntSet(){
       (k === 'num' ? ntF('숫자 아래 설명 (선택)', ntI('sub', b.sub, '한 줄 설명')) : k === 'swap' ? ntF('앞에 고정할 말 (선택)', ntI('sub', b.sub, '이번 주 추천')) : k === 'mark' ? ntF('형광펜을 칠할 부분', ntI('sub', b.sub, '비우면 문장 전체')) : '') +
       (k === 'chart' ? (/bar|line/.test(fx) ? ntF('강조', ntS('hi', b.hi || 'none', [['none','없음'],['max','가장 큰 값'],['last','마지막']])) : '') + ntF('아래 작은 글 (선택)', ntI('note', b.note || '', '출처나 조사 기준')) : '') +
       (AN_FX[k] && k !== 'chart' ? ntF(k === 'chat' ? '방향' : '움직임', ntS('fx', anFx(b), AN_FX[k])) : '') +
+      (k === 'photo' ? '' : ntF('글자 꾸미기', '<div class="nt-sty">' + AN_STY.map(function(x){ const on = anSt(b).indexOf(x[0]) >= 0; return '<button data-st="' + x[0] + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '"><i class="' + x[0] + '">가</i>' + x[1] + '</button>'; }).join('') + '</div>')) +
       '<div class="fld"><label>크기</label><div class="nt-size">' + [['w','가로'],['h','세로']].concat(k === 'photo' ? [] : [['fs','글자']]).map(function(x){ return '<label><span>' + x[1] + '</span><input type="number" data-f="' + x[0] + '" min="' + AN_LIM[x[0]][0] + '" max="' + AN_LIM[x[0]][1] + '" value="' + (anDim(b, x[0]) || '') + '"></label>'; }).join('') + '</div><div class="hint" id="ntSize"></div><button class="btn sm" data-a="auto" style="margin-top:8px">자동 크기로</button></div>' +
       ntF('빠르기', ntS('speed', b.speed, [['slow','느리게'],['mid','보통'],['fast','빠르게']])) + ntF('반복', ntS('loop', b.loop, [['inf','계속'],['3','3번']])) +
       (k === 'photo' ? '' : '<div class="g2">' + (k === 'num' ? '' : ntC('bg', c.bg, {mark:'형광펜 색', chat:'말풍선 색', check:'체크 색', chart:/donut|stack/.test(fx) ? '첫 번째 색' : '그래프 색'}[k] || '배경색')) + ntC('fg', c.fg, k === 'num' ? '숫자 색' : '글자색') + '</div>') + '</div>' +
@@ -8925,6 +8949,8 @@ $('#ntSet').addEventListener('click', function(e){
   const s = e.target.closest('[data-s] button'), a = e.target.closest('[data-a]'), pd = e.target.closest('[data-pdel]');
   if (s){ const k = s.parentElement.dataset.s; if (k === 'fx' && b.kind === 'chart' && Object.values(AN_CH_TEXT).indexOf(b.text) >= 0) b.text = AN_CH_TEXT[s.dataset.v];
     b[k] = s.dataset.v; if (k === 'ratio') b.h = 0; ntSet(); ntView(); ntSave(); return; }
+  const sty = e.target.closest('[data-st]');
+  if (sty){ const x = sty.dataset.st, v = anSt(b); b.st = v.indexOf(x) >= 0 ? v.replace(x, '') : v + x; ntSet(); ntView(); ntSave(); const f = $('#ntSet [data-st=' + x + ']'); if (f) f.focus(); return; }
   if (pd){ b.photos = anPhotos(b).filter(function(_, i){ return i !== +pd.dataset.pdel; }); $('#ntView').innerHTML = ''; ntAll(); ntSave(); return; }
   if (a && a.dataset.a === 'photos') ntPick(function(f){ ntPhotos(b, f); });
   if (a && a.dataset.a === 'auto'){ b.w = b.h = b.fs = 0; ntSet(); ntView(); ntSave(); }
