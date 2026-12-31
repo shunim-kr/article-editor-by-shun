@@ -489,6 +489,79 @@ body.col-resizing .bd{pointer-events:none}
 .mdl details.hk input[type=text]{margin-top:6px;font-size:12.5px;padding:8px 11px}
 
 /* 움직임·투명 효과를 줄여 쓰는 사람을 위한 설정 */
+/* ---------------- GIF 만들기 ---------------- */
+#modeSeg{flex:0 0 auto;margin-left:6px}
+#modeSeg button{flex:0 0 auto;padding:5px 13px;white-space:nowrap}
+body:not(.nt) #nt,body.nt #body,body.nt #topbar .btn,body.nt #selnote{display:none !important}
+#nt{flex:1;min-height:0;display:grid;grid-template-columns:264px minmax(0,1fr) 384px;padding-top:var(--tb);background:#fff}
+#nt > *{overflow-y:auto;min-width:0;scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.18) transparent}
+#ntList{background:var(--bg);padding:16px 14px 40px;box-shadow:.5px 0 0 rgba(0,0,0,.12)}
+#ntList h4{margin:0 4px 8px;font-size:12px;font-weight:600;color:var(--sub)}
+#ntList h4:not(:first-child){margin-top:24px}
+.nt-new{display:flex;align-items:center;gap:11px;width:100%;border:0;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;text-align:left;cursor:pointer;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.03);transition:background .2s}
+.nt-new:hover{background:#fbfbfd}
+.nt-new .pi{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--c);flex:0 0 auto}
+.nt-new .pi .i{width:17px;height:17px}
+.nt-new b{font-size:13.5px;font-weight:500}
+.nt-it{display:flex;align-items:center;border-radius:10px;margin-bottom:2px}
+.nt-it > button{border:0;background:none;cursor:pointer;color:inherit}
+.nt-it .go{flex:1;min-width:0;text-align:left;padding:9px 4px 9px 11px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt-it .go small{color:var(--mute);font-size:11.5px;margin-right:6px}
+.nt-it .op{width:28px;height:30px;padding:0;color:var(--mute);opacity:0;display:flex;align-items:center;justify-content:center}
+.nt-it .op .i{width:15px;height:15px}
+.nt-it:hover .op,.nt-it .op:focus-visible,.nt-it.on .op{opacity:1}
+.nt-it:hover{background:rgba(0,0,0,.04)}
+.nt-it.on{background:var(--accent-soft)}
+#ntView{padding:24px 24px 60px;display:flex;flex-direction:column;align-items:center;background:#fff}
+#ntGif{max-width:630px;width:100%}
+#ntGif canvas{display:block;margin:0 auto;max-width:100%;height:auto}
+.nt-empty{padding:60px 20px;text-align:center;color:var(--mute);font-size:13.5px;line-height:1.7}
+#ntSet{background:var(--bg);padding:16px 14px 60px;box-shadow:-.5px 0 0 rgba(0,0,0,.12)}
+.nt-box{background:#fff;border-radius:14px;padding:16px 14px;margin-bottom:10px;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.03)}
+.nt-box h5{margin:0 0 12px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.nt-box h5 .sp{flex:1}
+.nt-box .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nt-box .btn.sm:not(.pri){color:var(--accent);background:var(--accent-soft)}
+.nt-steps li{font-size:12.5px;line-height:1.55;margin-bottom:12px}
+.nt-steps{margin:0;padding-left:18px}
+.nt-steps .btn{margin-top:7px}
+.nt-msg{font-size:12px;line-height:1.55;color:var(--orange);margin-top:8px}
+.nt-msg.ok{color:var(--green)}
+.nt-size{display:flex;gap:8px}
+.nt-box .nt-size label{flex:1;min-width:0;display:flex;align-items:center;gap:6px;margin:0}
+.nt-size span{flex:0 0 auto}
+.fld .nt-size input{min-width:0}
+.nt-shapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.nt-shapes button{border:0;border-radius:10px;background:var(--fill);padding:9px 2px 8px;font-size:11.5px;font-weight:500;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ink)}
+.nt-shapes button:hover{background:var(--fill2)}
+.nt-shapes button.on{background:var(--accent-soft);color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
+.nt-shapes .i{width:22px;height:22px}
+#ntTip{color:var(--orange);font-weight:500}
+.nt-ths{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nt-th{position:relative;width:62px;height:46px}
+.nt-th img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+.nt-th button{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border:0;border-radius:50%;background:#1d1d1f;color:#fff;font-size:13px;line-height:20px;padding:0;cursor:pointer}
+.nt-col{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.nt-col input{width:28px;height:28px;border:0;padding:0;background:none;cursor:pointer}
+@media(max-width:1240px){
+  #nt{grid-template-columns:minmax(0,1fr) 372px;grid-template-rows:auto minmax(0,1fr)}
+  #ntList{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 14px;max-height:172px;overflow-y:auto;box-shadow:0 .5px 0 rgba(0,0,0,.12)}
+  #ntList > *{flex:0 0 auto}
+  #ntList h4{margin:0 2px 0 6px !important}
+  .nt-new{width:auto;margin:0;padding:6px 12px 6px 7px;gap:7px}
+  .nt-new .pi{width:22px;height:22px;border-radius:6px}
+  .nt-new .pi .i{width:14px;height:14px}
+  .nt-new b{font-size:12.5px;white-space:nowrap}
+  .nt-new small{display:none}
+  .nt-it{margin:0;max-width:220px;background:#fff}
+  .nt-it .op{opacity:1;width:24px}
+  #ntView{padding:20px 16px 60px}
+}
+@media(max-width:1080px){#nt{padding-top:0}}
+@media(max-width:820px){
+  #nt{display:block;overflow-y:auto}
+  #ntView,#ntSet{overflow:visible}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
 @media (prefers-reduced-transparency:reduce){
   #topbar,.pop,#ftb{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -499,6 +572,7 @@ body.col-resizing .bd{pointer-events:none}
 <div id="app">
   <div id="topbar">
     <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#1d1d1f"/><rect x="14" y="15" width="24" height="8" rx="4" fill="#fff"/><rect x="14" y="29" width="36" height="5" rx="2.5" fill="#fff" fill-opacity=".72"/><rect x="14" y="39" width="36" height="5" rx="2.5" fill="#fff" fill-opacity=".72"/><rect x="14" y="49" width="22" height="5" rx="2.5" fill="#2997ff"/></svg>아티클 편집기 <em>HTML 작성기</em></div>
+    <div class="seg" id="modeSeg" role="group" aria-label="작업 종류"><button data-v="article" class="on">아티클</button><button data-v="newsletter">GIF 만들기</button></div>
     <div class="sp"></div>
     <span id="selnote"></span>
     <span id="savenote"></span>
@@ -513,6 +587,7 @@ body.col-resizing .bd{pointer-events:none}
     <button class="btn pri" id="bHtml" title="아임웹 블로그에 붙일 HTML을 복사합니다. 저작권 안내는 게시판이 붙입니다">HTML 복사</button>
   </div>
 
+  <div id="nt"><div id="ntList"></div><div id="ntView"></div><div id="ntSet"></div></div>
   <div id="body">
     <aside id="side">
       <details class="pnl" data-k="doc" open>
@@ -808,6 +883,9 @@ const IC = {
  "left": "<path d=\"M19 12H5M11 6l-6 6 6 6\"/>",
  "right": "<path d=\"M5 12h14M13 6l6 6-6 6\"/>",
  "dup": "<rect x=\"8.500\" y=\"8.500\" width=\"12\" height=\"12\" rx=\"2.800\"/><path d=\"M15.500 5.500v-.2a2 2 0 0 0-2-1.800H5.500a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2\"/>",
+ "bubble": "<path d=\"M6.500 5h11a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H11l-4.500 3.500V16a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z\"/>",
+ "check": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"4\"/><path d=\"m8 12.3 2.8 2.7L16 9.500\"/>",
+ "chart": "<path d=\"M5 4v16M5 7.500h11M5 12h7M5 16.500h13\"/>",
  "trash": "<path d=\"M4.500 6.500h15M9.500 6.500v-2h5v2M6.500 6.500l.8 12a2 2 0 0 0 2 1.800h5.400a2 2 0 0 0 2-1.800l.8-12M10.200 10.500v6M13.800 10.500v6\"/>"
 };
 function ic(k){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>'; }
@@ -8156,6 +8234,743 @@ try { const o = JSON.parse(localStorage.getItem(SIDE_KEY)); if (Array.isArray(o)
 try { const h = JSON.parse(localStorage.getItem(SIDE_OFF)); if (Array.isArray(h)) sidePnls().forEach(function(p){ p.classList.toggle('off', h.indexOf(p.dataset.k) >= 0); }); } catch(e){}
 sideResetShow();
 
+const NL_W = 630;                                     /* 야근중 스티비 템플릿의 본문 폭 */
+function nlHex(c, fb){ return toHex(c) || fb || ''; }
+/* ==================================================================
+   움직이는 요소 — 메일은 CSS 애니메이션·스크립트를 막으므로 GIF 로 만듭니다.
+   첫 장면은 언제나 글이 다 보이는 모습입니다 (움직임을 멈추는 메일 앱에서도 내용이 읽히게).
+   ================================================================== */
+const AN_KIND = {bar:'제목 바', ticker:'흐르는 띠', button:'버튼', num:'숫자', photo:'사진 넘기기', swap:'바뀌는 문구', mark:'형광펜', chat:'말풍선', check:'체크리스트', chart:'그래프'};
+const AN_FX = {bar:[['type','타이핑'],['wave','통통'],['shine','빛 반사']], button:[['pulse','두근두근'],['shine','빛 반사'],['shake','흔들흔들']], photo:[['cut','바로 바뀜'],['fade','부드럽게']], chat:[['both','좌우 번갈아'],['left','왼쪽만']],
+  chart:[['hbar','가로 막대'],['vbar','세로 막대'],['line','꺾은선'],['donut','도넛'],['stack','비율 띠'],['gauge','달성률'],['dots','점 100개']]};
+const AN_TEXT = {bar:'🦉 코너 제목을 입력하세요', ticker:'📢 이번 주 야근중 소식', button:'자세히 보기', num:'1,234명', photo:'',
+  swap:'첫 번째 문구\n두 번째 문구\n세 번째 문구', mark:'강조할 문장을 입력하면 형광펜이 칠해집니다', chat:'질문을 입력하세요\n답을 입력하세요\n한 줄이 말풍선 하나입니다', check:'첫 번째 할 일\n두 번째 할 일\n세 번째 할 일', chart:'항목 1 | 80%\n항목 2 | 55%\n항목 3 | 30%'};
+/* 모양을 바꿨을 때 아직 예시 그대로면 그 모양에 맞는 예시로 바꿉니다 */
+const AN_CH_TEXT = {hbar:AN_TEXT.chart, vbar:AN_TEXT.chart, line:'1월 | 120\n2월 | 150\n3월 | 140\n4월 | 210', donut:'항목 1 | 50%\n항목 2 | 30%\n항목 3 | 20%', stack:'항목 1 | 50%\n항목 2 | 30%\n항목 3 | 20%', gauge:'목표 달성률 | 72%', dots:'100명 중 | 62명'};
+/* 도넛·비율 띠 색 — 첫 색은 고른 막대 색. 색각 이상에서도 이웃한 색이 구분되는지 확인한 순서라 바꾸지 않습니다 */
+const AN_CAT = ['#0016FF', '#EB6834', '#1BAF7A', '#EDA100', '#E87BA4', '#008300'], AN_REST = '#C9CBD3', AN_TRACK = '#F0F0F3';
+const AN_SUB = {swap:'이번 주 추천', mark:'형광펜'};
+const AN_MULTI = {swap:6, chat:8, check:8, chart:8};      /* 여러 줄로 적는 종류와 최대 줄 수 */
+const AN_PX = {bar:20, ticker:15, button:16, num:54, swap:24, mark:24, chat:16, check:18, chart:15};
+const AN_LIM = {w:[60, 1000], h:[24, 1200], fs:[10, 200]};
+const AN_SPEED = {slow:1.5, mid:1, fast:.65};
+const anFont = function(px, wt){ return (wt || 700) + ' ' + px + "px Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Apple Color Emoji','Segoe UI Emoji',sans-serif"; };
+const AN_CTX = document.createElement('canvas').getContext('2d');
+const anSpecs = new Map(), anImgs = new Map(), anGifs = new Map();
+
+function anNew(kind, extra){
+  return Object.assign({kind:kind, text:AN_TEXT[kind], sub:AN_SUB[kind] || '', fx:(AN_FX[kind] || [['']])[0][0], speed:'mid', loop:'inf', bg:'', fg:'', w:0, h:0, fs:0, photos:[], ratio:'3:2', note:'', hi:'none'}, extra || {});
+}
+function anKind(b){ return AN_KIND[b.kind] ? b.kind : 'bar'; }
+function anFx(b){ const l = AN_FX[anKind(b)]; return !l ? '' : (l.some(function(x){ return x[0] === b.fx; }) ? b.fx : l[0][0]); }
+function anColors(b){
+  const k = anKind(b), brand = '#0016FF';
+  const d = {ticker:['#000000','#FFFFFF'], button:['#000000','#FFFFFF'], num:['#FFFFFF',brand], mark:['#FFE45C','#111111'], check:[brand,'#111111'], chart:[brand,'#111111']}[k] || [brand,'#FFFFFF'];
+  return {bg:k === 'num' ? '#FFFFFF' : nlHex(b.bg, d[0]), fg:nlHex(b.fg, d[1])};
+}
+function anText(b){ return String(b.text || '').replace(/\s+/g, ' ').trim(); }
+function anLines(b){ return String(b.text || '').split('\n').map(function(x){ return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean).slice(0, AN_MULTI[anKind(b)] || 1); }
+function anPhotos(b){ return (b.photos || []).filter(function(p){ return p && p.src; }); }
+function anReady(b){ return anKind(b) === 'photo' ? anPhotos(b).length > 0 : !!anText(b); }
+/* 적은 크기 — 비었으면 0(자동), 너무 크거나 작으면 한계까지만 */
+function anDim(b, k){ const v = Math.round(+b[k]); return v > 0 ? Math.max(AN_LIM[k][0], Math.min(AN_LIM[k][1], v)) : 0; }
+function anSig(b){
+  const c = anColors(b), k = anKind(b);
+  return [k, k === 'photo' ? '' : b.text, b.sub || '', k === 'chart' ? (b.note || '') + '|' + (b.hi || '') : '', anFx(b), b.speed, b.loop, c.bg, c.fg, anDim(b, 'w'), anDim(b, 'h'), anDim(b, 'fs'),
+    k === 'photo' ? anPhotos(b).map(function(p){ return p.id; }).join() + b.ratio : ''].join('|');
+}
+function anImg(p){
+  let im = anImgs.get(p.id);
+  if (!im){ im = new Image(); im.src = p.src; anImgs.set(p.id, im); }
+  return im;
+}
+function anSplit(t){
+  if (window.Intl && Intl.Segmenter) return Array.from(new Intl.Segmenter('ko', {granularity:'grapheme'}).segment(t), function(x){ return x.segment; });
+  return Array.from(t);
+}
+function anW(t, px, wt){ AN_CTX.font = anFont(px, wt); return AN_CTX.measureText(t).width; }
+function anFit(t, px, max, wt){ while (px > 8 && anW(t, px, wt) > max) px--; return px; }
+/* 폭에 맞춰 줄 바꿈 — 띄어쓰기에서 먼저, 한 낱말이 너무 길면 글자에서 */
+function anWrap(t, px, max, wt){
+  const out = []; let line = '';
+  t.split(' ').forEach(function(word){
+    const next = line ? line + ' ' + word : word;
+    if (anW(next, px, wt) <= max){ line = next; return; }
+    if (line) out.push(line); line = '';
+    anSplit(word).forEach(function(ch){ if (line && anW(line + ch, px, wt) > max){ out.push(line); line = ''; } line += ch; });
+  });
+  if (line) out.push(line);
+  return out;
+}
+const anEase = function(x){ return 1 - Math.pow(1 - x, 3); };
+const an01 = function(x){ return x < 0 ? 0 : x > 1 ? 1 : x; };
+function anSay(g, t, x, y, px, color, al, wt){ g.font = anFont(px, wt); g.fillStyle = color; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.fillText(t, x, y); }
+function anRound(g, x, y, w, h, r){ r = Math.max(0, Math.min(r, w / 2, h / 2)); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+/* 빗금 모양 빛이 왼쪽에서 오른쪽으로 한 번 지나갑니다 */
+function anShine(g, x, y, w, h, p){
+  if (p <= 0 || p >= 1) return;
+  const bw = 46, cx = x - bw - h + (w + (bw + h) * 2) * p;
+  g.fillStyle = 'rgba(255,255,255,.38)';
+  g.beginPath(); g.moveTo(cx, y + h); g.lineTo(cx + h * .5, y); g.lineTo(cx + h * .5 + bw, y); g.lineTo(cx + bw, y + h); g.closePath(); g.fill();
+}
+/* 정한 크기에 들어갈 때까지 글자를 줄입니다. lay(px) 는 {h: 필요한 세로, wide: 가로로 넘침, …} */
+function anLay(px, h, lay){ const no = function(o){ return o.wide || (h && o.h > h); }; let o = lay(px); while (no(o) && px > 8) o = lay(--px); o.px = px; o.over = !!no(o); return o; }
+function anWide(l, px, max, wt){ return l.some(function(x){ return anW(x, px, wt) > max + .5; }); }
+/* 숫자를 0부터 올라가는 모습으로 — '1,234명' → 앞말·숫자·뒷말 */
+function anCount(t){
+  const m = /^(.*?)(\d[\d,]*(?:\.\d+)?)(\D*)$/.exec(t) || /^(.*?)(\d[\d,]*(?:\.\d+)?)(.*)$/.exec(t); if (!m) return null;
+  const dec = (m[2].split('.')[1] || '').length, comma = m[2].indexOf(',') >= 0, goal = parseFloat(m[2].replace(/,/g, ''));
+  return {goal:goal, at:function(p){ return p >= 1 ? t : m[1] + (goal * p).toLocaleString('en-US', {minimumFractionDigits:dec, maximumFractionDigits:dec, useGrouping:comma}) + m[3]; }};
+}
+/* ---------- 그래프 ---------- */
+/* '1억 2,000만'·'3천'처럼 단위가 붙은 값도 크기를 맞게 견줍니다 */
+function anVal(t){
+  let sum = 0, hit = false; const U = {'조':1e12, '억':1e8, '만':1e4, '천':1e3, '백':100};
+  t.replace(/(\d[\d,]*(?:\.\d+)?)\s*(조|억|만|천|백)?/g, function(_, n, u){ const x = parseFloat(n.replace(/,/g, '')); if (!hit || u || /[조억만천백]\s*\d[\d,.]*\D*$/.test(t)) sum += x * (U[u] || 1); hit = true; return ''; });
+  return hit ? sum : null;
+}
+function anRows(lines, shape){
+  const tip = [], few = shape === 'gauge' || shape === 'dots', part = shape === 'donut' || shape === 'stack';
+  let rows = lines.map(function(l){
+    const at = l.lastIndexOf('|'), m = at >= 0 ? null : /^(.*)\s(\S*\d\S*)$/.exec(l);
+    const name = (at >= 0 ? l.slice(0, at) : m ? m[1] : l).trim(), val = (at >= 0 ? l.slice(at + 1) : m ? m[2] : '').trim(), neg = /^[-−–▼△]\s*\d/.test(val), n = neg ? null : anVal(val);
+    if (neg) tip.push('0보다 작은 값은 그릴 수 없습니다'); else if (n === null) tip.push('‘' + name + '’에 숫자가 없습니다');
+    return {name:name, val:val, n:n || 0, q:neg ? null : anCount(val)};
+  });
+  const pct = rows.filter(function(x){ return /%$/.test(x.val); }).length;
+  if (pct && pct < rows.length && !few) tip.push('%와 다른 단위가 섞여 있습니다');
+  if (few){
+    if (rows.length > 1) tip.push('이 모양은 첫 줄만 씁니다');
+    rows = rows.slice(0, 1);
+    const f = /(\d[\d,.]*)\s*\/\s*(\d[\d,.]*)/.exec(rows[0].val), d = f ? anVal(f[2]) : 100;
+    rows[0].p = d ? (f ? anVal(f[1]) : rows[0].n) / d : 0;
+    if (f) rows[0].q = null;
+    if (rows[0].p > 1){ tip.push('100%를 넘어 꽉 찬 모양으로 그립니다'); rows[0].p = 1; }
+  }
+  if (part){
+    const all = rows.reduce(function(a, x){ return a + x.n; }, 0);
+    if (pct === rows.length && Math.abs(all - 100) > 1) tip.push('합이 ' + Math.round(all * 10) / 10 + '%입니다. 100%가 되는지 확인해 주세요');
+    if (rows.length > 6){
+      const rest = rows.slice(5), n = rest.reduce(function(a, x){ return a + x.n; }, 0), same = rest.every(function(x){ return /%$/.test(x.val); }), val = same ? Math.round(n * 10) / 10 + '%' : '';
+      rows = rows.slice(0, 5).concat({name:'기타', val:val, n:n, q:anCount(val)}); tip.push('6번째부터는 ‘기타’로 묶었습니다');
+    }
+    rows.forEach(function(x){ x.p = all ? x.n / all : 0; });
+  }
+  return {rows:rows, tip:Array.from(new Set(tip))};
+}
+/* 막대 — 0 쪽은 각지고 끝만 둥급니다 */
+function anBar(g, x, y, w, h, up){
+  const r = Math.max(0, Math.min(5, up ? w / 2 : h / 2, up ? h : w));
+  g.beginPath();
+  if (up){ g.moveTo(x, y + h); g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r); g.lineTo(x + w - r, y); g.arcTo(x + w, y, x + w, y + r, r); g.lineTo(x + w, y + h); }
+  else { g.moveTo(x, y); g.lineTo(x + w - r, y); g.arcTo(x + w, y, x + w, y + r, r); g.lineTo(x + w, y + h - r); g.arcTo(x + w, y + h, x + w - r, y + h, r); g.lineTo(x, y + h); }
+  g.closePath(); g.fill();
+}
+function anInk(hex){ const n = parseInt(hex.slice(1), 16), f = function(v){ v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255) > .3 ? '#111111' : '#FFFFFF'; }
+function anChart(b, o){
+  const W = o.W, sh = o.shape, R = anRows(o.lines, sh), rows = R.rows, n = rows.length, title = String(b.sub || '').trim(), note = String(b.note || '').trim(), ink = o.c.fg, main = o.c.bg;
+  const top = Math.max.apply(null, rows.map(function(x){ return x.n; })) || 1, big = rows.findIndex(function(x){ return x.n === Math.max.apply(null, rows.map(function(y){ return y.n; })); }), hi = b.hi === 'max' ? big : b.hi === 'last' ? n - 1 : -1;
+  const color = function(i){ return hi < 0 || i === hi ? main : AN_REST; }, cat = function(i){ return i ? AN_CAT[i] : main; };
+  const say = function(x, p){ return x.q ? x.q.at(p) : x.val; };
+  const most = function(px, f, max){ return Math.min(max, Math.max.apply(null, rows.map(function(x){ return anW(x[f], px); }))); };
+  const lay = function(px){
+    const tp = Math.round(px * 1.3), np = Math.max(9, Math.round(px * .74)), tl = title ? anWrap(title, tp, W - 20) : [], nl = note ? anWrap(note, np, W - 20, 500) : [];
+    const head = tl.length ? Math.round(tl.length * tp * 1.4 + px * .7) + 8 : 0, foot = nl.length ? Math.round(nl.length * np * 1.45 + px * .4) + 6 : 0;
+    let h, wide = anWide(tl, tp, W - 20), L = {};
+    if (sh === 'hbar'){
+      h = n * px * 2.5 + 16; L.lw = most(px, 'name', W * .34); L.vw = most(px, 'val', W * .25);
+      wide = wide || W - L.lw - L.vw - 48 < W * .3 || rows.some(function(x){ return anW(x.name, px) > W * .5 || anW(x.val, px) > W * .35; });
+    } else if (sh === 'vbar' || sh === 'line'){
+      h = Math.max(px * 9, Math.min(300, W * .46)); L.slot = (W - 24) / n; L.min = px * 6;
+      wide = wide || rows.some(function(x){ return Math.max(anW(x.name, px), anW(x.val, px)) > L.slot - 4; });
+    } else if (sh === 'donut'){
+      L.side = W >= px * 20; L.nw = most(px, 'name', 1e9); L.vw = most(px, 'val', 1e9); L.lh = n * px * 1.95;
+      const leg = L.nw + L.vw + px * 2.6; L.d = L.side ? Math.min(W * .42, 230) : Math.min(W - 20, 230); L.leg = leg;
+      h = L.side ? Math.max(L.d + 20, L.lh + 20) : L.d + L.lh + px + 20; wide = wide || leg > (L.side ? W - W * .42 - 50 : W - 20); L.min = L.side ? Math.max(L.lh + 8, px * 6) : L.lh + px * 7;
+    } else if (sh === 'stack'){
+      /* 이름은 띠 아래에 차례로 놓고 자리가 모자라면 줄을 바꿉니다 */
+      let x = 0, y = 0; L.it = rows.map(function(m){ const w = px * 1.15 + anW(m.name, px, 600) + (m.val ? px * .4 + anW(m.val, px) : 0); if (x && x + w > W - 20){ x = 0; y++; } const at = {x:x, y:y}; x += w + px * 1.4; if (w > W - 20) wide = true; return at; });
+      L.lh = (y + 1) * px * 1.75; L.bar = Math.max(24, px * 3); h = L.bar + px * .9 + L.lh + 16; L.min = L.lh + px * .9 + 16 + 20;
+    } else {
+      L.vp = px * 2.6; const vw = anW(rows[0].val, L.vp), nw = anW(rows[0].name, px);
+      if (sh === 'gauge'){ L.d = Math.min(W - 24, 360); h = L.d * .555 + px * 1.9 + 4; wide = wide || vw > L.d * .62 || nw > W - 20; L.min = px * 8; }
+      else { L.side = W >= px * 20; L.d = L.side ? Math.min(W * .42, 220) : Math.min(W - 20, 220); h = L.side ? L.d + 20 : L.d + px * 6 + 20; wide = wide || Math.max(vw, nw) > (L.side ? W - W * .42 - 50 : W - 20); L.min = L.side ? px * 7 : px * 13; }
+    }
+    h = Math.round(h);
+    /* 세로를 정했으면 그림이 줄어들 수 있는 만큼(min)까지는 글자를 그대로 둡니다 */
+    const need = head + foot + Math.round(o.uh && L.min ? L.min : h);
+    return {h:o.uh ? need : head + foot + h, wide:wide, L:L, tl:tl, nl:nl, tp:tp, np:np, head:head, foot:foot};
+  };
+  const f = anLay(o.want, o.uh, lay), px = f.px, H = o.uh || f.h, L = f.L, y0 = f.head, ih = H - f.head - f.foot, cy = y0 + ih / 2;
+  const hold = 2600, blank = 150, run = (sh === 'line' ? 1300 : 1000) * o.v, lag = sh === 'hbar' || sh === 'vbar' ? 130 * o.v : 0;
+  const draw = function(g, ms){
+    g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
+    f.tl.forEach(function(l, i){ anSay(g, l, 10, 8 + f.tp * 1.4 * (i + .5), f.tp, ink); });
+    f.nl.forEach(function(l, i){ anSay(g, l, 10, H - 6 - f.np * 1.45 * (f.nl.length - i - .5), f.np, '#6E6E73', 'left', 500); });
+    const P = function(i){ return ms < hold ? 1 : anEase(an01((ms - hold - blank - lag * i) / run)); }, p = P(0);
+    if (sh === 'hbar'){
+      const rh = (ih - 16) / n, bh = Math.min(rh * .62, px * 1.7), x0 = 10 + L.lw + 14, bw = Math.max(10, W - x0 - L.vw - 24);
+      rows.forEach(function(x, i){
+        const q = P(i), y = y0 + 8 + rh * (i + .5), w = bw * x.n / top * q;
+        anSay(g, x.name, 10 + L.lw, y + 1, anFit(x.name, px, L.lw + 1), ink, 'right');
+        g.fillStyle = AN_TRACK; anBar(g, x0, y - bh / 2, bw, bh);
+        if (w > .5){ g.fillStyle = color(i); anBar(g, x0, y - bh / 2, w, bh); }
+        if (x.val) anSay(g, say(x, q), x0 + bw + 10, y + 1, anFit(x.val, px, L.vw + 1), ink);
+      });
+    } else if (sh === 'vbar'){
+      const base = y0 + ih - px * 1.9 - 4, room = Math.max(4, base - y0 - px * 1.7 - 6), bw = Math.min(L.slot * .58, 76);
+      rows.forEach(function(x, i){
+        const q = P(i), cx = 12 + L.slot * (i + .5), h = room * x.n / top * q;
+        if (h > .5){ g.fillStyle = color(i); anBar(g, cx - bw / 2, base - h, bw, h, true); }
+        if (x.val) anSay(g, say(x, q), cx, base - h - px * .85, px, ink, 'center');
+        anSay(g, x.name, cx, base + px * 1.05 + 2, px, hi < 0 || i === hi ? ink : '#6E6E73', 'center');
+      });
+      g.fillStyle = '#C2C2C7'; g.fillRect(12, base, W - 24, 1);
+    } else if (sh === 'line'){
+      const lo0 = Math.min.apply(null, rows.map(function(x){ return x.n; })), span = top - lo0, lo = span ? Math.max(0, lo0 - span * .35) : 0, base = y0 + ih - px * 1.9 - 4, room = Math.max(4, base - y0 - px * 2 - 10);
+      const pt = rows.map(function(x, i){ return [12 + L.slot * (i + .5), base - room * (x.n - lo) / ((top - lo) || 1)]; }), end = pt[0][0] + (pt[n - 1][0] - pt[0][0]) * p + 6;
+      g.fillStyle = '#C2C2C7'; g.fillRect(12, base, W - 24, 1);
+      g.save(); g.beginPath(); g.rect(0, 0, p >= 1 ? W : end, H); g.clip();
+      g.beginPath(); pt.forEach(function(a, i){ g[i ? 'lineTo' : 'moveTo'](a[0], a[1]); }); g.lineTo(pt[n - 1][0], base); g.lineTo(pt[0][0], base); g.closePath(); g.globalAlpha = .09; g.fillStyle = main; g.fill(); g.globalAlpha = 1;
+      g.beginPath(); pt.forEach(function(a, i){ g[i ? 'lineTo' : 'moveTo'](a[0], a[1]); }); g.lineWidth = 3; g.lineJoin = g.lineCap = 'round'; g.strokeStyle = main; g.stroke();
+      g.restore();
+      rows.forEach(function(x, i){
+        const on = pt[i][0] <= end || p >= 1, dim = hi >= 0 && i !== hi;
+        anSay(g, x.name, pt[i][0], base + px * 1.05 + 2, px, dim ? '#6E6E73' : ink, 'center'); if (!on) return;
+        const r0 = dim ? 4.5 : 6; g.beginPath(); g.arc(pt[i][0], pt[i][1], r0 + 2, 0, 7); g.fillStyle = '#FFFFFF'; g.fill(); g.beginPath(); g.arc(pt[i][0], pt[i][1], r0, 0, 7); g.fillStyle = main; g.fill();
+        if (x.val){ const y = pt[i][1] - px * .75 - 9; g.font = anFont(px); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = '#FFFFFF'; g.strokeText(x.val, pt[i][0], y); anSay(g, x.val, pt[i][0], y, px, dim ? '#6E6E73' : ink, 'center'); }
+      });
+    } else if (sh === 'donut'){
+      const D = Math.max(10, Math.min(L.d, L.side ? ih - 12 : ih - L.lh - px - 12)), all = D + (L.side ? px * 2.2 + L.leg : 0), x0 = L.side ? Math.max(10, (W - all) / 2) : (W - D) / 2, cx = x0 + D / 2, dy = L.side ? cy : y0 + 6 + D / 2, th = D * .19, rr = D / 2 - th / 2;
+      g.beginPath(); g.arc(cx, dy, rr, 0, Math.PI * 2); g.lineWidth = th; g.lineCap = 'butt'; g.strokeStyle = AN_TRACK; g.stroke();
+      let a = 0; const gap = rows.filter(function(x){ return x.p > 0; }).length > 1 ? 2 / rr : 0;
+      rows.forEach(function(x, i){ const s0 = a, e0 = Math.min(a + x.p, p); a += x.p; if (e0 <= s0 || (e0 - s0) * Math.PI * 2 <= gap) return; g.beginPath(); g.arc(cx, dy, rr, s0 * Math.PI * 2 - Math.PI / 2 + gap / 2, e0 * Math.PI * 2 - Math.PI / 2 - gap / 2); g.lineWidth = th; g.strokeStyle = cat(i); g.stroke(); });
+      const m = rows[big], hole = (D - th * 2) * .8, vp = anFit(m.val, Math.min(px * 1.9, D * .2), hole), mp = anFit(m.name, Math.min(px, D * .1), hole, 600);
+      if (m.val && vp > 8){ anSay(g, m.val, cx, dy - (mp > 8 ? mp * .65 : 0), vp, ink, 'center'); if (mp > 8) anSay(g, m.name, cx, dy + vp * .62 + 2, mp, '#6E6E73', 'center', 600); }
+      const lx = L.side ? x0 + D + px * 2.2 : Math.max(10, (W - L.leg) / 2), ly = L.side ? cy - L.lh / 2 : y0 + 6 + D + px * .8;
+      rows.forEach(function(x, i){ const y = ly + px * 1.95 * (i + .5); g.fillStyle = cat(i); anRound(g, lx, y - px * .4, px * .8, px * .8, 3); g.fill(); anSay(g, x.name, lx + px * 1.3, y + 1, px, ink, 'left', 600); if (x.val) anSay(g, x.val, lx + L.leg, y + 1, px, ink, 'right'); });
+    } else if (sh === 'stack'){
+      const bar = Math.max(10, Math.min(L.bar * (o.uh ? 3 : 1), ih - L.lh - px * .9 - 16)), full = W - 20, y = y0 + (ih - bar - px * .9 - L.lh) / 2; let a = 0;
+      g.save(); anRound(g, 10, y, full, bar, 8); g.clip(); g.fillStyle = AN_TRACK; g.fillRect(10, y, full, bar);
+      rows.forEach(function(x, i){ const s0 = a, e0 = Math.min(a + x.p, p); a += x.p; const w = (e0 - s0) * full - (a < .999 ? 2 : 0); if (w <= 0) return; g.fillStyle = '#FFFFFF'; g.fillRect(10 + s0 * full, y, w + 2, bar); g.fillStyle = cat(i); g.fillRect(10 + s0 * full, y, w, bar);
+        if (x.val && e0 >= s0 + x.p - 1e-9 && anW(x.val, px) + 12 < w && bar > px * 1.3) anSay(g, x.val, 10 + s0 * full + w / 2, y + bar / 2 + 1, px, anInk(cat(i)), 'center'); });
+      g.restore();
+      rows.forEach(function(x, i){ const lx = 10 + L.it[i].x, ly = y + bar + px * .9 + px * 1.75 * (L.it[i].y + .5); g.fillStyle = cat(i); anRound(g, lx, ly - px * .4, px * .8, px * .8, 3); g.fill(); anSay(g, x.name, lx + px * 1.15, ly + 1, px, ink, 'left', 600); if (x.val) anSay(g, x.val, lx + px * 1.55 + anW(x.name, px, 600), ly + 1, px, ink); });
+    } else if (sh === 'gauge'){
+      const x = rows[0], D = Math.max(20, Math.min(L.d, (ih - px * 1.9 - 4) / .555)), th = D * .11, rr = D / 2 - th / 2 - 2, by = y0 + (ih - D * .555 - px * 1.9 - 4) / 2 + D / 2, vp = anFit(x.val, Math.min(L.vp, D * .24), D * .62);
+      const arc = function(q, col){ g.beginPath(); g.arc(W / 2, by, rr, Math.PI, Math.PI * (1 + q)); g.lineWidth = th; g.lineCap = 'round'; g.strokeStyle = col; g.stroke(); };
+      arc(1, AN_TRACK); if (x.p * p > .002) arc(x.p * p, main);
+      anSay(g, say(x, p), W / 2, by - vp * .5, vp, ink, 'center'); anSay(g, x.name, W / 2, by + th / 2 + px * 1.1, px, '#555555', 'center', 600);
+    } else {
+      const x = rows[0], D = Math.max(20, Math.min(L.d, L.side ? ih - 12 : ih - px * 6 - 12)), tw = Math.max(anW(x.val, L.vp), anW(x.name, px)), x0 = L.side ? Math.max(10, (W - D - px * 2.4 - tw) / 2) : (W - D) / 2, dy = L.side ? cy - D / 2 : y0 + 6, st = D / 10, on = Math.round(x.p * 100), now = p >= 1 ? on : Math.floor(on * p);
+      for (let i = 0; i < 100; i++){ g.beginPath(); g.arc(x0 + st * (i % 10 + .5), dy + st * ((i / 10 | 0) + .5), st * .37, 0, 7); g.fillStyle = i < now ? main : '#DEDEE3'; g.fill(); }
+      const tx = L.side ? x0 + D + px * 2.4 : W / 2, ty = L.side ? cy : dy + D + px * 3, al = L.side ? 'left' : 'center';
+      anSay(g, x.name, tx, ty - L.vp * .72, px, '#555555', al, 600); anSay(g, say(x, p), tx, ty + px * .6, L.vp, ink, al);
+    }
+  };
+  return {W:W, H:H, px:px, over:f.over, tip:R.tip, dur:hold + blank + run + lag * n + 300, step:60, draw:draw};
+}
+/* 블록 → {W,H: 메일에서의 크기, px: 실제 글자 크기, scale: 그림 배율, dur·step: 전체 길이와 한 장면(ms), draw} */
+function anSpec(b){
+  const sig = anSig(b), old = anSpecs.get(b.id);
+  if (old && old.sig === sig) return old;
+  const k = anKind(b), fx = anFx(b), c = anColors(b), v = AN_SPEED[b.speed] || 1, t = anText(b), lines = anLines(b), sub = String(b.sub || '').trim();
+  const uw = anDim(b, 'w'), uh = anDim(b, 'h'), want = anDim(b, 'fs') || AN_PX[k], cap = uh ? Math.min(want, Math.floor(uh * .8)) : want;
+  const white = function(g, W, H){ g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H); };
+  let s, over = false;
+  if (k === 'bar'){
+    const W = uw || NL_W, px = anFit(t, cap, W - 36), H = uh || Math.max(64, Math.round(px * 1.6 + 32)), y = H / 2 + 1, parts = anSplit(t), xs = [];
+    let acc = '';
+    parts.forEach(function(p){ xs.push(15 + anW(acc, px)); acc += p; });
+    const base = function(g){ g.fillStyle = c.bg; g.fillRect(0, 0, W, H); };
+    if (fx === 'type'){
+      const hold = 2200, key = 85 * v, gone = 300;
+      s = {W:W, H:H, px:px, dur:hold + gone + key * parts.length + 500, step:60, draw:function(g, ms){
+        base(g);
+        const n = ms < hold ? parts.length : Math.max(0, Math.min(parts.length, Math.floor((ms - hold - gone) / key) + 1));
+        const cut = parts.slice(0, n).join('');
+        anSay(g, cut, 15, y, px, c.fg);
+        if (ms >= hold){ g.fillStyle = c.fg; g.fillRect(15 + anW(cut, px) + 3, y - px * .6, 2, px * 1.15); }
+      }};
+    } else if (fx === 'wave'){
+      const hold = 1500, lag = 55 * v, one = 420 * v, up = Math.max(2, Math.min(px * .55, (H - px) / 2));
+      s = {W:W, H:H, px:px, dur:hold + lag * parts.length + one + 100, step:60, draw:function(g, ms){
+        base(g);
+        parts.forEach(function(p, i){
+          const q = (ms - hold - lag * i) / one;
+          anSay(g, p, xs[i], y - (q > 0 && q < 1 ? Math.sin(q * Math.PI) * up : 0), px, c.fg);
+        });
+      }};
+    } else {
+      const hold = 1500, run = 900 * v;
+      s = {W:W, H:H, px:px, dur:hold + run + 100, step:60, draw:function(g, ms){ base(g); anSay(g, t, 15, y, px, c.fg); anShine(g, 0, 0, W, H, (ms - hold) / run); }};
+    }
+  } else if (k === 'ticker'){
+    const W = uw || NL_W, px = cap, H = uh || Math.max(44, Math.round(px * 1.6 + 20)), u = Math.round(anW(t, px) + Math.max(56, px * 2)), move = {slow:3, mid:5, fast:8}[b.speed] || 5, n = Math.min(120, Math.max(8, Math.round(u / move)));
+    s = {W:W, H:H, px:px, dur:n * 80, step:80, draw:function(g, ms){
+      g.fillStyle = c.bg; g.fillRect(0, 0, W, H);
+      for (let x = 15 - u * (ms / (n * 80)) - u; x < W; x += u) anSay(g, t, x, H / 2 + 1, px, c.fg);
+    }};
+  } else if (k === 'button'){
+    const px = anFit(t, cap, (uw || NL_W) - 28 - 32), W = uw || Math.ceil(anW(t, px)) + 48 + 28, H = uh || px + 54, w = W - 28, h = H - 16;
+    const hold = 1100, run = (fx === 'pulse' ? 1100 : fx === 'shake' ? 700 : 850) * v, grow = Math.min(.06, 22 / w, 12 / h);
+    s = {W:W, H:H, px:px, dur:hold + run + 60, step:60, draw:function(g, ms){
+      const p = an01((ms - hold) / run);
+      white(g, W, H);
+      g.save(); g.translate(W / 2, H / 2);
+      if (fx === 'pulse'){ const z = 1 + grow * Math.pow(Math.sin(p * Math.PI * 2), 2); g.scale(z, z); }
+      if (fx === 'shake') g.translate(Math.sin(p * Math.PI * 6) * 6 * (1 - p), 0);
+      anRound(g, -w / 2, -h / 2, w, h, h / 2); g.fillStyle = c.bg; g.fill();
+      if (fx === 'shine'){ g.save(); g.clip(); anShine(g, -w / 2, -h / 2, w, h, p); g.restore(); }
+      anSay(g, t, 0, 1, px, c.fg, 'center');
+      g.restore();
+    }};
+  } else if (k === 'num'){
+    const W = uw || NL_W - 30, sp = function(px){ return sub ? Math.max(11, Math.round(px * .28)) : 0; };
+    const o = anLay(anFit(t, want, W - 20), uh, function(px){ return {h:Math.round(px * 1.35 + (sub ? sp(px) * 1.9 : 0) + 18)}; }), px = o.px, H = uh || o.h, q = anCount(t), full = anW(t, px);
+    const hold = 2000, run = 1300 * v, top = (H - o.h) / 2 + 9 + px * .675, sx = sub ? anFit(sub, sp(px), W - 20) : 0;
+    s = {W:W, H:H, px:px, dur:q ? hold + run + 200 : 100, step:60, draw:function(g, ms){
+      white(g, W, H);
+      /* 단위 자리가 흔들리지 않게 완성된 글의 오른쪽 끝에 맞춥니다 */
+      anSay(g, q && ms >= hold ? q.at(anEase(an01((ms - hold) / run))) : t, (W + full) / 2, top + 1, px, c.fg, 'right');
+      if (sub) anSay(g, sub, W / 2, top + px * .675 + sp(px) * .95, sx, '#555555', 'center');
+    }};
+  } else if (k === 'swap'){
+    /* 앞말은 그대로, 뒤 문구만 위로 굴러가며 바뀝니다 */
+    const W = uw || NL_W, gap = sub ? 14 : 0; let px = cap;
+    const wide = function(){ return Math.max.apply(null, lines.map(function(l){ return anW(l, px); })) + (sub ? anW(sub, px) + gap : 0); };
+    while (px > 8 && wide() > W - 40) px--;
+    over = wide() > W - 20;
+    const H = uh || Math.max(72, Math.round(px * 1.6 + 36)), x0 = (W - wide()) / 2, x1 = x0 + (sub ? anW(sub, px) + gap : 0), stay = 1500 * v, roll = 420, one = Math.round((stay + roll) / 60) * 60, n = lines.length;
+    s = {W:W, H:H, px:px, dur:n > 1 ? one * n : 100, step:60, draw:function(g, ms){
+      g.fillStyle = c.bg; g.fillRect(0, 0, W, H);
+      if (sub) anSay(g, sub, x0, H / 2 + 1, px, c.fg);
+      const i = Math.floor(ms / one) % n, p = n > 1 ? anEase(an01((ms % one - (one - roll)) / roll)) : 0, d = px * 1.7;
+      g.save(); g.beginPath(); g.rect(0, H / 2 - d / 2, W, d); g.clip();
+      anSay(g, lines[i], x1, H / 2 + 1 - d * p, px, c.fg);
+      if (p) anSay(g, lines[(i + 1) % n], x1, H / 2 + 1 + d * (1 - p), px, c.fg);
+      g.restore();
+    }};
+  } else if (k === 'mark'){
+    const W = uw || NL_W - 30, o = anLay(want, uh, function(px){ const l = anWrap(t, px, W - 24); return {l:l, wide:anWide(l, px, W - 24), h:Math.round(l.length * px * 1.7 + 20)}; }), px = o.px, H = uh || o.h, lh = px * 1.7;
+    /* 칠할 말이 줄에 걸쳐 있어도 이어서 칠합니다. 비었거나 문장에 없으면 전체 */
+    const from = sub ? t.indexOf(sub) : -1, a = from < 0 ? 0 : from, z = from < 0 ? t.length : from + sub.length, seg = []; let at = 0, len = 0;
+    o.l.forEach(function(l, i){
+      if (t[at] === ' ') at++;
+      const p = Math.max(a, at) - at, q = Math.min(z, at + l.length) - at, x = (W - anW(l, px)) / 2;
+      if (q > p){ const w = anW(l.slice(p, q), px); seg.push({x:x + anW(l.slice(0, p), px) - 3, w:w + 6, i:i, s:len}); len += w + 6; }
+      at += l.length;
+    });
+    over = o.over;
+    const hold = 2200, blank = 350, run = Math.max(500, Math.min(2200, len * 2.2)) * v, y0 = (H - o.l.length * lh) / 2;
+    s = {W:W, H:H, px:px, dur:hold + blank + run + 300, step:60, draw:function(g, ms){
+      white(g, W, H);
+      const done = ms < hold ? len : len * an01((ms - hold - blank) / run);
+      g.fillStyle = c.bg;
+      seg.forEach(function(r){ const w = Math.min(r.w, done - r.s); if (w > 0){ anRound(g, r.x, y0 + r.i * lh + lh * .42, w, px * .72, 3); g.fill(); } });
+      o.l.forEach(function(l, i){ anSay(g, l, W / 2, y0 + (i + .5) * lh + 1, px, c.fg, 'center'); });
+    }};
+  } else if (k === 'chat'){
+    const W = uw || NL_W - 30, o = anLay(want, uh, function(px){
+      const pad = Math.round(px * .85), list = []; let y = 10, wide = false;
+      lines.forEach(function(l, i){ const max = W * .74 - pad * 2, w = anWrap(l, px, max, 600), h = Math.round(w.length * px * 1.45 + pad * 1.2); wide = wide || anWide(w, px, max, 600); list.push({l:w, y:y, h:h, w:Math.max.apply(null, w.map(function(x){ return anW(x, px, 600); })) + pad * 2, r:fx === 'both' && i % 2 === 1}); y += h + Math.round(px * .6); });
+      return {list:list, pad:pad, wide:wide, h:Math.round(y - px * .6 + 10)};
+    }), px = o.px, H = uh || o.h, dy = (H - o.h) / 2, hold = 2600, blank = 350, one = 900 * v, pop = 240; over = o.over;
+    s = {W:W, H:H, px:px, dur:hold + blank + one * o.list.length, step:60, draw:function(g, ms){
+      white(g, W, H);
+      o.list.forEach(function(m, i){
+        const p = ms < hold ? 1 : an01((ms - hold - blank - one * i) / pop); if (!p) return;
+        const x = m.r ? W - 8 - m.w : 8, z = .7 + .3 * anEase(p), ox = m.r ? x + m.w : x, oy = dy + m.y + m.h;
+        g.save(); g.globalAlpha = p; g.translate(ox, oy); g.scale(z, z); g.translate(-ox, -oy);
+        g.fillStyle = m.r || fx === 'left' ? c.bg : '#ECECF0'; anRound(g, x, dy + m.y, m.w, m.h, px * 1.1); g.fill();
+        m.l.forEach(function(l, j){ anSay(g, l, x + o.pad, dy + m.y + m.h / 2 + (j - (m.l.length - 1) / 2) * px * 1.45 + 1, px, m.r || fx === 'left' ? c.fg : '#111111', 'left', 600); });
+        g.restore();
+      });
+    }};
+  } else if (k === 'check'){
+    const W = uw || NL_W - 30, o = anLay(want, uh, function(px){
+      const box = Math.round(px * 1.25), max = W - 24 - box - px * .7, list = []; let y = 12, wide = false;
+      lines.forEach(function(l){ const w = anWrap(l, px, max, 600), h = Math.max(box, Math.round(w.length * px * 1.4)); wide = wide || anWide(w, px, max, 600); list.push({l:w, y:y, h:h}); y += h + Math.round(px * .75); });
+      return {list:list, box:box, wide:wide, h:Math.round(y - px * .75 + 12)};
+    }), px = o.px, H = uh || o.h, dy = (H - o.h) / 2, B = o.box, hold = 2400, blank = 500, one = 620 * v; over = o.over;
+    s = {W:W, H:H, px:px, dur:hold + blank + one * o.list.length + 200, step:60, draw:function(g, ms){
+      white(g, W, H);
+      o.list.forEach(function(m, i){
+        const p = ms < hold ? 1 : an01((ms - hold - blank - one * i) / 320), y = dy + m.y + Math.round((Math.min(m.h, px * 1.4) - B) / 2), x = 12;
+        anRound(g, x + 1, y + 1, B - 2, B - 2, B * .28); g.lineWidth = 2; g.strokeStyle = '#C7C7CC'; g.stroke();
+        if (p){
+          g.save(); g.globalAlpha = an01(p * 2); anRound(g, x, y, B, B, B * .28); g.fillStyle = c.bg; g.fill(); g.restore();
+          /* 체크 표시를 긋는 모습 */
+          const A = [.26, .52], M = [.44, .7], Z = [.76, .33], q1 = an01(p / .4), q2 = an01((p - .4) / .6), pt = function(u, w, q){ return [x + B * (u[0] + (w[0] - u[0]) * q), y + B * (u[1] + (w[1] - u[1]) * q)]; };
+          g.beginPath(); g.moveTo(x + B * A[0], y + B * A[1]); let e = pt(A, M, q1); g.lineTo(e[0], e[1]); if (q2){ e = pt(M, Z, q2); g.lineTo(e[0], e[1]); }
+          g.lineWidth = Math.max(2, B * .12); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#FFFFFF'; g.stroke();
+        }
+        m.l.forEach(function(l, j){ anSay(g, l, x + B + px * .7, dy + m.y + px * 1.4 * (j + .5) + (m.l.length === 1 ? (m.h - px * 1.4) / 2 : 0) + 1, px, c.fg, 'left', 600); });
+      });
+    }};
+  } else if (k === 'chart'){
+    s = anChart(b, {W:uw || NL_W - 30, uh:uh, want:want, c:c, v:v, shape:fx, lines:lines});
+    over = s.over;
+  } else {
+    const ps = anPhotos(b), W = uw || NL_W - 30, H = uh || Math.round(W / ({'3:2':1.5, '1:1':1, '16:9':16 / 9, '4:5':.8}[b.ratio] || 1.5));
+    const hold = Math.round(1800 * v / 100) * 100, fade = fx === 'fade' && ps.length > 1 ? 400 : 0, one = hold + fade;
+    s = {W:W, H:H, photo:true, dur:one * Math.max(1, ps.length), step:100, draw:function(g, ms){
+      const i = Math.floor(ms / one) % ps.length, q = fade ? Math.max(0, (ms % one - hold) / fade) : 0;
+      white(g, W, H);
+      g.save(); anRound(g, 0, 0, W, H, 16); g.clip();
+      const put = function(p, a){
+        const im = anImg(p); if (!im.naturalWidth) return;
+        const z = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * z, h = im.naturalHeight * z;
+        g.globalAlpha = a; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); g.globalAlpha = 1;
+      };
+      put(ps[i], 1);
+      if (q) put(ps[(i + 1) % ps.length], q);
+      g.restore();
+    }};
+  }
+  /* 글자는 선명하게 2배로. 아주 큰 크기는 메모리와 용량 때문에 배율을 낮춥니다 */
+  s.sig = sig; s.want = want;
+  s.over = k === 'bar' ? anW(t, s.px) > s.W - 35 : k === 'button' ? anW(t, s.px) > s.W - 59 : k === 'num' ? anW(t, s.px) > s.W - 19 : !!over; s.scale = s.photo ? 1 : Math.max(1, Math.min(2, Math.sqrt(1.5e6 / (s.W * s.H)))); s.loop = b.loop === '3' ? 3 : 0;
+  s.dur = Math.max(s.step, Math.round(s.dur / s.step) * s.step);
+  anSpecs.set(b.id, s);
+  return s;
+}
+
+/* ---------- GIF 만들기 (바깥 도구 없이 편집기 안에서) ---------- */
+function gifPalette(frames, photo){
+  const exact = new Map(), step = photo ? 3 : 1;
+  frames.forEach(function(f){ const a = f.px; for (let i = 0; i < a.length; i += step){ const c = a[i] & 0xffffff; exact.set(c, (exact.get(c) || 0) + 1); } });
+  if (exact.size <= 255) return {pal:Array.from(exact.keys()), dither:false};
+  /* 많이 쓰인 색 몇 개는 그대로 지켜 브랜드 색이 틀어지지 않게 합니다 */
+  const pins = photo ? [] : Array.from(exact).sort(function(a, b){ return b[1] - a[1]; }).slice(0, 8).map(function(x){ return x[0]; });
+  const bins = new Map();
+  exact.forEach(function(n, c){
+    const r = c & 255, g = c >> 8 & 255, b = c >> 16 & 255, k = (r >> 3) | (g >> 3) << 5 | (b >> 3) << 10;
+    let e = bins.get(k); if (!e) bins.set(k, e = [0, 0, 0, 0]);
+    e[0] += r * n; e[1] += g * n; e[2] += b * n; e[3] += n;
+  });
+  const mk = function(list){
+    const lo = [255, 255, 255], hi = [0, 0, 0]; let n = 0;
+    list.forEach(function(e){ n += e[3]; for (let i = 0; i < 3; i++){ const v = e[i] / e[3]; if (v < lo[i]) lo[i] = v; if (v > hi[i]) hi[i] = v; } });
+    const d = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]], ax = d.indexOf(Math.max.apply(null, d));
+    return {list:list, n:n, ax:ax, score:list.length > 1 ? d[ax] * Math.sqrt(n) : -1};
+  };
+  const boxes = [mk(Array.from(bins.values()))];
+  while (boxes.length < 255 - pins.length){
+    let at = 0; boxes.forEach(function(x, i){ if (x.score > boxes[at].score) at = i; });
+    const x = boxes[at]; if (x.score < 0) break;
+    x.list.sort(function(a, b){ return a[x.ax] / a[3] - b[x.ax] / b[3]; });
+    let sum = 0, cut = 0; while (cut < x.list.length - 1 && sum < x.n / 2) sum += x.list[cut++][3];
+    boxes.splice(at, 1, mk(x.list.slice(0, cut)), mk(x.list.slice(cut)));
+  }
+  return {pal:pins.concat(boxes.map(function(x){
+    const s = [0, 0, 0]; x.list.forEach(function(e){ s[0] += e[0]; s[1] += e[1]; s[2] += e[2]; });
+    return Math.round(s[0] / x.n) | Math.round(s[1] / x.n) << 8 | Math.round(s[2] / x.n) << 16;
+  })), dither:!!photo};
+}
+function gifIndex(px, w, P, cache){
+  const pal = P.pal, out = new Uint8Array(px.length), M = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const cl = function(v){ return v < 0 ? 0 : v > 255 ? 255 : v; };
+  for (let i = 0; i < px.length; i++){
+    let c = px[i] & 0xffffff;
+    if (P.dither){
+      const o = Math.round((M[((i / w | 0) & 3) * 4 + (i % w & 3)] - 7.5) * .8);
+      /* 사진은 비슷한 색을 묶어 찾아 속도를 냅니다 */
+      c = (cl((c & 255) + o) & 0xfc) | (cl((c >> 8 & 255) + o) & 0xfc) << 8 | (cl((c >> 16 & 255) + o) & 0xfc) << 16;
+    }
+    let k = cache.get(c);
+    if (k === undefined){
+      const r = c & 255, g = c >> 8 & 255, b = c >> 16 & 255; let best = 1e9; k = 0;
+      for (let j = 0; j < pal.length; j++){
+        const q = pal[j], dr = r - (q & 255), dg = g - (q >> 8 & 255), db = b - (q >> 16 & 255), e = dr * dr * 3 + dg * dg * 4 + db * db * 2;
+        if (e < best){ best = e; k = j; if (!e) break; }
+      }
+      cache.set(c, k);
+    }
+    out[i] = k;
+  }
+  return out;
+}
+function gifLzw(data, out){
+  const tb = new Uint16Array(4096 * 256); let next = 258, size = 9, acc = 0, bits = 0, block = [];
+  const put = function(code){
+    acc |= code << bits; bits += size;
+    while (bits >= 8){ block.push(acc & 255); acc >>>= 8; bits -= 8; if (block.length === 255){ out.push(255); for (let i = 0; i < 255; i++) out.push(block[i]); block = []; } }
+  };
+  out.push(8); put(256);
+  let cur = data[0];
+  for (let i = 1; i < data.length; i++){
+    const k = data[i], at = cur * 256 + k, hit = tb[at];
+    if (hit){ cur = hit; continue; }
+    put(cur);
+    if (next === 4096){ put(256); tb.fill(0); next = 258; size = 9; }
+    else { if (next >= 1 << size) size++; tb[at] = next++; }
+    cur = k;
+  }
+  put(cur); put(257);
+  if (bits) block.push(acc & 255);
+  if (block.length){ out.push(block.length); for (let i = 0; i < block.length; i++) out.push(block[i]); }
+  out.push(0);
+}
+const gifWait = function(){ return new Promise(function(ok){ setTimeout(ok, 0); }); };
+async function anGif(b){
+  const sig = anSig(b);
+  if (anGifs.has(sig)) return anGifs.get(sig);
+  try { await document.fonts.load(anFont(20), (b.text || '') + (b.sub || '') + '0123456789'); } catch(e){}
+  await Promise.all(anPhotos(b).map(function(p){ return anImg(p).decode().catch(function(){}); }));
+  anSpecs.delete(b.id);                                  /* 글꼴이 늦게 왔을 때 잰 폭을 버립니다 */
+  const s = anSpec(b), W = Math.round(s.W * s.scale), H = Math.round(s.H * s.scale), cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d', {willReadFrequently:true}), frames = [];
+  for (let ms = 0; ms < s.dur; ms += s.step){
+    g.setTransform(s.scale, 0, 0, s.scale, 0, 0); s.draw(g, ms);
+    const px = new Uint32Array(g.getImageData(0, 0, W, H).data.buffer), last = frames[frames.length - 1];
+    let same = !!last;
+    if (same) for (let i = 0; i < px.length; i++) if (px[i] !== last.px[i]){ same = false; break; }
+    if (same) last.cs += s.step / 10; else frames.push({px:px, cs:s.step / 10});
+    if (frames.length % 8 === 0) await gifWait();
+  }
+  const P = gifPalette(frames, s.photo), out = [], w16 = function(n){ out.push(n & 255, n >> 8 & 255); }, cache = new Map();
+  'GIF89a'.split('').forEach(function(c){ out.push(c.charCodeAt(0)); });
+  w16(W); w16(H); out.push(0xf7, 0, 0);
+  for (let i = 0; i < 256; i++){ const c = P.pal[i] || 0; out.push(c & 255, c >> 8 & 255, c >> 16 & 255); }
+  if (frames.length > 1){ out.push(0x21, 0xff, 11); 'NETSCAPE2.0'.split('').forEach(function(c){ out.push(c.charCodeAt(0)); }); out.push(3, 1); w16(s.loop ? s.loop - 1 : 0); out.push(0); }
+  let prev = null;
+  for (let f = 0; f < frames.length; f++){
+    const ix = gifIndex(frames[f].px, W, P, cache); frames[f].px = null;
+    let x0 = 0, y0 = 0, x1 = W - 1, y1 = H - 1;
+    if (prev){
+      x0 = W; y0 = H; x1 = -1; y1 = -1;
+      for (let i = 0; i < ix.length; i++) if (ix[i] !== prev[i]){ const x = i % W, y = i / W | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 < 0){ x0 = y0 = x1 = y1 = 0; }
+    }
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, part = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ const i = (y + y0) * W + x + x0; part[y * w + x] = prev && ix[i] === prev[i] ? 255 : ix[i]; }
+    out.push(0x21, 0xf9, 4, prev ? 5 : 4); w16(frames[f].cs); out.push(prev ? 255 : 0, 0);
+    out.push(0x2c); w16(x0); w16(y0); w16(w); w16(h); out.push(0);
+    gifLzw(part, out); prev = ix;
+    if (f % 4 === 0) await gifWait();
+  }
+  out.push(0x3b);
+  const blob = new Blob([new Uint8Array(out)], {type:'image/gif'});
+  const r = {blob:blob, kb:Math.max(1, Math.round(blob.size / 1024)), w:W, h:H, frames:frames.length};
+  anGifs.set(sig, r);
+  return r;
+}
+function anShrink(file){
+  return new Promise(function(ok){
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = function(){
+      const z = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
+      cv.width = Math.round(im.naturalWidth * z); cv.height = Math.round(im.naturalHeight * z);
+      const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(u); ok({id:uid(), src:cv.toDataURL('image/jpeg', .84)});
+    };
+    im.onerror = function(){ URL.revokeObjectURL(u); ok(null); };
+    im.src = u;
+  });
+}
+
+/* ==================================================================
+   GIF 만들기 — 스티비 이미지 상자에 올릴 움직이는 GIF 를 만듭니다.
+   아티클 원고(state)와는 완전히 따로 저장합니다.
+   ================================================================== */
+let nt = {items:[], cur:''}, ntOn = false, ntReady = null;
+
+/* ---------- 보관 (사진이 커서 IndexedDB 에 둡니다) ---------- */
+function ntDb(mode, fn){
+  return new Promise(function(ok, no){
+    const r = indexedDB.open(KEY + '-newsletter-tool', 1);
+    r.onupgradeneeded = function(){ r.result.createObjectStore('kv'); };
+    r.onerror = function(){ no(r.error); };
+    r.onsuccess = function(){
+      const t = r.result.transaction('kv', mode), q = fn(t.objectStore('kv'));
+      t.oncomplete = function(){ ok(q.result); r.result.close(); };
+      t.onerror = t.onabort = function(){ no(t.error); r.result.close(); };
+    };
+  });
+}
+let ntTimer = 0;
+function ntFlush(){ clearTimeout(ntTimer); ntTimer = 0;
+  return ntDb('readwrite', function(s){ return s.put(JSON.stringify(nt), 'all'); }).then(function(){ if (ntOn && !$('#savenote').textContent) toast('저장됨'); }, function(){ saveNote('이 브라우저에 저장하지 못했습니다'); }); }
+function ntSave(){ clearTimeout(ntTimer); ntTimer = setTimeout(ntFlush, 400); }
+
+/* ---------- 만들기 ---------- */
+function ntNew(kind){ return Object.assign(anNew(kind), {id:uid(), type:'gif'}); }
+function ntCur(){ return nt.items.find(function(x){ return x.id === nt.cur; }) || null; }
+function ntName(b){ return anLines(b)[0] || '사진 ' + anPhotos(b).length + '장'; }
+
+/* ---------- 화면 ---------- */
+const NT_CHINT = {hbar:'한 줄에 하나씩 <b>이름 | 값</b>으로 적습니다. 최대 8줄.', vbar:'한 줄에 하나씩 <b>이름 | 값</b>으로 적습니다. 최대 8줄.', line:'한 줄에 하나씩 <b>시점 | 값</b>을 순서대로 적습니다. 변화가 잘 보이도록 0보다 큰 값에서 시작할 수 있습니다.',
+  donut:'한 줄에 하나씩 <b>이름 | 값</b>으로 적습니다. 전체를 나눈 비율에 맞습니다.', stack:'한 줄에 하나씩 <b>이름 | 값</b>으로 적습니다. 전체를 나눈 비율에 맞습니다.', gauge:'<b>이름 | 72%</b> 또는 <b>이름 | 36/50</b>처럼 한 줄만 적습니다.', dots:'<b>100명 중 | 62명</b>처럼 한 줄만 적습니다. 점 100개 가운데 그만큼 칠합니다.'};
+const NT_SHAPE = (function(){ const v = function(p){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>'; }; return {
+  hbar:v('<path d="M5 4v16M5 7.5h12M5 12h7M5 16.500h15"/>'), vbar:v('<path d="M4 20h16M7 20v-7M12 20V6M17 20v-10"/>'), line:v('<path d="m4 16 5-5 4 3 7-8"/>'), donut:v('<circle cx="12" cy="12" r="7"/><path d="M12 5v0a7 7 0 0 1 7 7" stroke-width="4"/>'),
+  stack:v('<rect x="3" y="8" width="18" height="8" rx="2.500"/><path d="M12 8v8M17 8v8"/>'), gauge:v('<path d="M4 17a8 8 0 0 1 16 0M12 17l3.500-4.500"/>'), dots:v('<path d="M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01" stroke-width="3.600"/>')}; })();
+const NT_MENU = [['bar','play','#0071e3','움직이는 제목 바',''], ['ticker','play','#30b0c7','흐르는 띠',''], ['button','play','#34c759','움직이는 버튼',''], ['num','play','#ff9500','올라가는 숫자',''], ['photo','image','#af52de','사진 넘기기',''], ['swap','swap','#ff375f','바뀌는 문구',''], ['mark','width','#ffcc00','형광펜',''], ['chat','bubble','#5856d6','말풍선',''], ['check','check','#00c7be','체크리스트',''], ['chart','chart','#a2845e','그래프','']];
+function ntList(){
+  $('#ntList').innerHTML = '<h4>새로 만들기</h4>' + NT_MENU.map(function(m){
+    return '<button class="nt-new" data-new="' + m[0] + '"><span class="pi" style="--c:' + m[2] + '">' + ic(m[1]) + '</span><b>' + m[3] + '</b></button>';
+  }).join('') + (nt.items.length ? '<h4>만든 것</h4>' : '') + nt.items.map(function(b){
+    return '<div class="nt-it' + (b.id === nt.cur ? ' on' : '') + '" data-id="' + b.id + '"><button class="go"><small>' + AN_KIND[anKind(b)] + '</small><span>' + esc(ntName(b)) + '</span></button>' +
+      '<button class="op" data-op="dup" title="복제" aria-label="복제">' + ic('dup') + '</button><button class="op" data-op="del" title="삭제" aria-label="삭제">' + ic('trash') + '</button></div>';
+  }).join('');
+}
+const ntF = function(l, h, hint){ return '<div class="fld">' + (l ? '<label>' + l + '</label>' : '') + h + (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>'; };
+const ntI = function(k, v, ph){ return '<input type="text" data-f="' + k + '" value="' + esc(v) + '" placeholder="' + esc(ph || '') + '" aria-label="' + esc(ph || k) + '">'; };
+const ntS = function(k, v, l){ return '<div class="seg" data-s="' + k + '">' + l.map(function(x){ return '<button data-v="' + x[0] + '" class="' + (String(x[0]) === String(v) ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>'; };
+const ntC = function(k, v, l){ return '<label class="nt-col"><input type="color" data-f="' + k + '" value="' + v + '">' + l + '</label>'; };
+function ntSet(){
+  const b = ntCur(), el = $('#ntSet'), top = el.scrollTop;
+  if (!b){ el.innerHTML = '<div class="nt-empty">왼쪽에서 만들 것을 고르세요.</div>'; return; }
+    const k = anKind(b), c = anColors(b);
+    const fx = anFx(b);
+    el.innerHTML = '<div class="nt-box"><h5>' + NT_MENU.find(function(m){ return m[0] === k; })[3] + '</h5>' +
+      (k === 'chart' ? '<div class="fld"><label>모양</label><div class="nt-shapes" data-s="fx">' + AN_FX.chart.map(function(x){ return '<button data-v="' + x[0] + '" class="' + (x[0] === fx ? 'on' : '') + '">' + NT_SHAPE[x[0]] + x[1] + '</button>'; }).join('') + '</div></div>' + ntF('제목 (선택)', ntI('sub', b.sub, '그래프 위에 들어갈 한 줄')) : '') +
+      (k === 'photo' ? '<div class="fld"><label>사진 (최대 6장)</label><div class="nt-ths">' + anPhotos(b).map(function(p, i){ return '<span class="nt-th"><img src="' + p.src + '" alt=""><button data-pdel="' + i + '" title="빼기" aria-label="빼기">×</button></span>'; }).join('') + '<button class="btn sm" data-a="photos">사진 넣기</button></div><div class="hint">넣은 순서대로 바뀝니다. 끌어 놓거나 ⌘V로 붙여넣어도 됩니다.</div></div>' +
+          ntF('비율', ntS('ratio', b.ratio, [['3:2','3:2'],['16:9','16:9'],['1:1','1:1'],['4:5','4:5']]))
+        : AN_MULTI[k] ? ntF({swap:'바뀔 문구', chat:'대화', check:'항목', chart:'항목과 값'}[k], '<textarea rows="4" data-f="text" aria-label="내용">' + esc(b.text) + '</textarea>', k !== 'chart' ? '한 줄에 하나씩 적습니다. 최대 ' + AN_MULTI[k] + '줄.' : NT_CHINT[fx] + '<span id="ntTip"></span>')
+        : ntF(k === 'num' ? '숫자와 단위' : k === 'mark' ? '문장' : '문구', ntI('text', b.text, AN_TEXT[k]))) +
+      (k === 'num' ? ntF('숫자 아래 설명 (선택)', ntI('sub', b.sub, '한 줄 설명')) : k === 'swap' ? ntF('앞에 고정할 말 (선택)', ntI('sub', b.sub, '이번 주 추천')) : k === 'mark' ? ntF('형광펜을 칠할 부분', ntI('sub', b.sub, '비우면 문장 전체')) : '') +
+      (k === 'chart' ? (/bar|line/.test(fx) ? ntF('강조', ntS('hi', b.hi || 'none', [['none','없음'],['max','가장 큰 값'],['last','마지막']])) : '') + ntF('아래 작은 글 (선택)', ntI('note', b.note || '', '출처나 조사 기준')) : '') +
+      (AN_FX[k] && k !== 'chart' ? ntF(k === 'chat' ? '방향' : '움직임', ntS('fx', anFx(b), AN_FX[k])) : '') +
+      '<div class="fld"><label>크기</label><div class="nt-size">' + [['w','가로'],['h','세로']].concat(k === 'photo' ? [] : [['fs','글자']]).map(function(x){ return '<label><span>' + x[1] + '</span><input type="number" data-f="' + x[0] + '" min="' + AN_LIM[x[0]][0] + '" max="' + AN_LIM[x[0]][1] + '" value="' + (anDim(b, x[0]) || '') + '"></label>'; }).join('') + '</div><div class="hint" id="ntSize"></div><button class="btn sm" data-a="auto" style="margin-top:8px">자동 크기로</button></div>' +
+      ntF('빠르기', ntS('speed', b.speed, [['slow','느리게'],['mid','보통'],['fast','빠르게']])) + ntF('반복', ntS('loop', b.loop, [['inf','계속'],['3','3번']])) +
+      (k === 'photo' ? '' : '<div class="g2">' + (k === 'num' ? '' : ntC('bg', c.bg, {mark:'형광펜 색', chat:'말풍선 색', check:'체크 색', chart:/donut|stack/.test(fx) ? '첫 번째 색' : '그래프 색'}[k] || '배경색')) + ntC('fg', c.fg, k === 'num' ? '숫자 색' : '글자색') + '</div>') + '</div>' +
+      '<div class="nt-box"><h5>스티비에 넣기</h5><ol class="nt-steps"><li>GIF 파일로 저장합니다.<br><button class="btn sm pri" data-a="gif">GIF 저장</button></li><li>스티비 <b>이미지</b> 상자에 올립니다. 누르면 열릴 링크도 그 상자에서 겁니다.</li></ol><div id="ntMsg"></div></div>';
+  el.scrollTop = top;
+}
+let ntVt = 0;
+function ntView(){ clearTimeout(ntVt); ntVt = setTimeout(ntViewNow, 60); }
+function ntViewNow(){
+  const b = ntCur(), v = $('#ntView');
+  if (!b){ v.innerHTML = '<div class="nt-empty">뉴스레터에 넣을 움직이는 GIF를 만드는 곳입니다.<br>위나 왼쪽에서 하나를 골라 시작하세요.</div>'; return; }
+  if (!anReady(b)){ v.innerHTML = '<div class="nt-empty">' + (anKind(b) === 'photo' ? '오른쪽에서 사진을 넣으세요.' : '오른쪽에서 문구를 입력하세요.') + '</div>'; return; }
+  const s = anSpec(b); let cv = $('#ntGif canvas');
+    if (!cv){ v.innerHTML = '<div id="ntGif"><canvas></canvas></div>'; cv = $('#ntGif canvas'); }
+    cv.style.width = s.W + 'px'; ntSizeInfo(b, s); ntTick();
+}
+/* 빈 칸에는 자동으로 잡힌 크기를 흐리게 보여 줍니다 */
+function ntSizeInfo(b, s){
+  const el = $('#ntSize'), tip = $('#ntTip'); if (tip) tip.textContent = (s.tip || []).map(function(x){ return ' ' + x + '.'; }).join('');
+  if (!el) return;
+  [['w', s.W], ['h', s.H], ['fs', s.px]].forEach(function(x){ const i = $('#ntSet [data-f=' + x[0] + ']'); if (i) i.placeholder = x[1] || ''; });
+  const out = ['w', 'h', 'fs'].filter(function(k){ const v = +b[k]; return v && v !== anDim(b, k); }).map(function(k){ return {w:'가로', h:'세로', fs:'글자'}[k] + '는 ' + AN_LIM[k][0] + '~' + AN_LIM[k][1]; });
+  const small = s.over || (s.px && s.px < s.want);
+  el.className = 'hint' + (out.length || small ? ' warn' : '');
+  el.textContent = out.length ? out.join(', ') + ' 사이로 넣어 주세요.' : s.over ? '내용이 이 크기에 다 들어가지 않습니다. 가로나 세로를 늘리거나 내용을 줄여 주세요.' : small ? '글자가 다 들어가지 않아 ' + s.px + 'px로 줄였습니다. 가로나 세로를 늘리면 커집니다.' :
+    '단위는 px이고 비우면 자동입니다. ' + (s.scale > 1 ? '파일은 선명하게 보이도록 ' + Math.round(s.W * s.scale) + '×' + Math.round(s.H * s.scale) + '으로 저장됩니다.' : '');
+}
+const ntStill = window.matchMedia ? matchMedia('(prefers-reduced-motion:reduce)') : {matches:false};
+function ntTick(){
+  const cv = ntOn && !document.hidden && $('#ntGif canvas'), b = cv && ntCur(); if (!b || !anReady(b)) return;
+  const s = anSpec(b), W = Math.round(s.W * s.scale), H = Math.round(s.H * s.scale), g = cv.getContext('2d');
+  if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+  g.setTransform(s.scale, 0, 0, s.scale, 0, 0);
+  s.draw(g, ntStill.matches ? 0 : Math.floor((performance.now() % s.dur) / s.step) * s.step);
+}
+setInterval(ntTick, 60);
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ anSpecs.clear(); });
+function ntAll(){ ntList(); ntSet(); ntViewNow(); }
+
+/* ---------- 저장·복사 ---------- */
+function ntDown(blob, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name.replace(/[\\\/:*?"<>|\s]+/g, '_');
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+}
+function ntPick(fn){
+  const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.multiple = true;
+  f.addEventListener('change', function(){ fn(Array.from(f.files || [])); }); f.click();
+}
+async function ntPhotos(b, files){
+  const room = 6 - anPhotos(b).length, got = (await Promise.all(files.slice(0, room).map(anShrink))).filter(Boolean);
+  await Promise.all(got.map(function(p){ return anImg(p).decode().catch(function(){}); }));
+  b.photos = anPhotos(b).concat(got); ntAll(); ntSave();
+  toast(files.length > room ? '사진은 6장까지 넣을 수 있습니다' : got.length < files.length ? '열 수 없는 사진 파일은 뺐습니다' : '사진 ' + got.length + '장을 넣었습니다');
+}
+async function ntGif(b, btn){
+  if (!anReady(b)){ toast(anKind(b) === 'photo' ? '사진을 먼저 넣어 주세요' : '문구를 먼저 입력하세요'); return; }
+  btn.disabled = true; toast('GIF를 만드는 중입니다');
+  try {
+    const r = await anGif(b), m = $('#ntMsg');
+    ntDown(r.blob, (AN_KIND[anKind(b)] + '_' + (anText(b) || '사진')).slice(0, 50) + '.gif');
+    if (m){ m.className = 'nt-msg' + (r.kb > 1024 ? '' : ' ok'); m.textContent = '저장한 크기 ' + r.kb.toLocaleString() + 'KB' + (r.kb > 1024 ? '. 1MB가 넘어 메일에서 늦게 뜰 수 있습니다. ' + (anKind(b) === 'photo' ? '사진 수를 줄이거나 ‘바로 바뀜’을 고르세요.' : '크기를 줄여 보세요.') + '' : ''); }
+    toast('GIF를 저장했습니다');
+  } catch(e){ toast('GIF를 만들지 못했습니다'); } finally { btn.disabled = false; }
+}
+
+/* ---------- 조작 ---------- */
+$('#ntList').addEventListener('click', function(e){
+  const n = e.target.closest('[data-new]'), it = e.target.closest('.nt-it');
+  if (n){ const b = ntNew(n.dataset.new); nt.items.unshift(b); nt.cur = b.id; $('#ntView').innerHTML = ''; ntAll(); $('#ntSet').scrollTop = 0; ntSave(); return; }
+  if (!it) return;
+  const op = e.target.closest('[data-op]'), i = nt.items.findIndex(function(x){ return x.id === it.dataset.id; }), b = nt.items[i];
+  if (op && op.dataset.op === 'del'){
+    openModal({title:'삭제할까요?', body:'<p>' + esc(ntName(b)) + ' 항목을 지웁니다. 되돌릴 수 없습니다.</p>', buttons:[{label:'취소'}, {label:'삭제', dg:true, act:function(){
+      nt.items.splice(i, 1); if (nt.cur === b.id) nt.cur = (nt.items[0] || {}).id || ''; $('#ntView').innerHTML = ''; ntAll(); ntSave(); }}]});
+    return;
+  }
+  if (op){ const c = JSON.parse(JSON.stringify(b)); c.id = uid(); (c.photos || []).forEach(function(x){ x.id = uid(); }); nt.items.splice(i, 0, c); nt.cur = c.id; }
+  else nt.cur = b.id;
+  $('#ntView').innerHTML = ''; ntAll(); ntSave();
+});
+$('#ntSet').addEventListener('input', function(e){
+  const b = ntCur(), t = e.target; if (!b) return;
+  if (!t.dataset.f) return;
+  b[t.dataset.f] = t.value;
+  const nm = $('.nt-it.on .go span'); if (nm) nm.textContent = ntName(b);
+  $('#ntMsg').textContent = ''; ntView(); ntSave();
+});
+$('#ntSet').addEventListener('click', function(e){
+  const b = ntCur(); if (!b) return;
+  const s = e.target.closest('[data-s] button'), a = e.target.closest('[data-a]'), pd = e.target.closest('[data-pdel]');
+  if (s){ const k = s.parentElement.dataset.s; if (k === 'fx' && b.kind === 'chart' && Object.values(AN_CH_TEXT).indexOf(b.text) >= 0) b.text = AN_CH_TEXT[s.dataset.v];
+    b[k] = s.dataset.v; if (k === 'ratio') b.h = 0; ntSet(); ntView(); ntSave(); return; }
+  if (pd){ b.photos = anPhotos(b).filter(function(_, i){ return i !== +pd.dataset.pdel; }); $('#ntView').innerHTML = ''; ntAll(); ntSave(); return; }
+  if (a && a.dataset.a === 'photos') ntPick(function(f){ ntPhotos(b, f); });
+  if (a && a.dataset.a === 'auto'){ b.w = b.h = b.fs = 0; ntSet(); ntView(); ntSave(); }
+  if (a && a.dataset.a === 'gif') ntGif(b, a);
+});
+/* 숨은 아티클 원고가 단축키·붙여넣기에 바뀌지 않게, 이 화면에서는 여기서만 받습니다 */
+['keydown','beforeinput','paste','cut','dragover','drop'].forEach(function(type){
+  window.addEventListener(type, function(e){
+    if (!ntOn) return;
+    if (type === 'keydown' && OV.classList.contains('on')) return;
+    e.stopImmediatePropagation();
+    const b = ntCur();
+    if (type === 'keydown'){
+      if ((e.metaKey || e.ctrlKey) && /^s$/i.test(e.key)){ e.preventDefault(); ntFlush(); }
+      return;
+    }
+    if (OV.classList.contains('on')) return;
+    const dt = e.clipboardData || e.dataTransfer, files = dt ? Array.from(dt.files || []).filter(function(f){ return /^image\//.test(f.type); }) : [];
+    if (type === 'paste'){
+      if (!files.length || !b) return;
+      e.preventDefault();
+      if (anKind(b) === 'photo') ntPhotos(b, files);
+    }
+    if (type === 'dragover' || type === 'drop'){
+      if (!dt || Array.from(dt.types || []).indexOf('Files') < 0) return;
+      e.preventDefault();
+      if (type === 'drop' && files.length && b && anKind(b) === 'photo') ntPhotos(b, files);
+    }
+  }, true);
+});
+/* ---------- 아티클 ↔ 뉴스레터 ---------- */
+async function setMode(next){
+  const on = next === 'newsletter';
+  if (on && !ntReady) ntReady = ntDb('readonly', function(s){ return s.get('all'); }).then(function(v){
+    const o = v && JSON.parse(v); if (o && Array.isArray(o.items)) nt = {items:o.items.filter(function(x){ return x.type === 'gif'; }), cur:o.cur}; if (!ntCur()) nt.cur = (nt.items[0] || {}).id || ''; }).catch(function(){});
+  if (on) await ntReady;
+  if (on){ blurEditor(); hideMenu(); GM.style.display = FTB.style.display = $('#emo').style.display = $('#pal').style.display = 'none'; }
+  else if (ntTimer) ntFlush();
+  ntOn = on; document.body.classList.toggle('nt', on);
+  $$('#modeSeg button').forEach(function(b){ const x = (b.dataset.v === 'newsletter') === on; b.classList.toggle('on', x); b.setAttribute('aria-pressed', x); });
+  try { localStorage.setItem(KEY + '-mode', next); } catch(e){}
+  if (on){ if (!nt.items.length){ const b = ntNew('bar'); nt.items.push(b); nt.cur = b.id; } ntAll(); }
+}
+$('#modeSeg').addEventListener('click', function(e){ const b = e.target.closest('button'); if (b) setMode(b.dataset.v); });
+window.addEventListener('pagehide', function(){ if (ntTimer) ntFlush(); });
+
 /* ==================================================================
    시작
    ================================================================== */
@@ -8176,6 +8991,7 @@ window.addEventListener('beforeunload', function(e){
   if (dirty){ e.preventDefault(); e.returnValue = ''; return ''; }
 });
 boot();
+try { if (localStorage.getItem(KEY + '-mode') === 'newsletter') setMode('newsletter'); } catch(e){}
 </script>
 </body>
 </html>
